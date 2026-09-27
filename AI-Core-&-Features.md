@@ -17,6 +17,16 @@ FitBot does not treat each message in isolation. When you open a chat session, t
 This allows FitBot to answer questions like *"What should I have for dinner?"* with precision:
 > *"Looking at your log, you've consumed 1,450 kcal and 90g of protein out of your 2,000 kcal target. I recommend a dinner with ~40g of protein, like grilled chicken breast with roasted sweet potatoes and asparagus (approx. 450 kcal)."*
 
+### 🎙️ Hands-Free & Modern UX Capabilities
+- **Voice Input (Speech-to-Text)**: Speak naturally into FitBot using the browser's native Web Speech API (`SpeechRecognition`). Includes microphone pulsing animations and automatic transcription append.
+- **Voice Readout (Text-to-Speech)**: Tap the speaker icon to listen to FitBot read workout routines or nutritional advice aloud via `window.speechSynthesis`. Automatically strips markdown formatting for a clean, natural vocal delivery.
+- **Stop Generation Control**: Cancel in-flight AI responses instantly with an `AbortController`-backed Stop button, preventing unnecessary token usage when questions are refined.
+- **Rich Markdown Tables & Cards**: Formats multi-day workout splits and macro tables into responsive Tailwind tables and collapsible plan cards.
+- **Inline Error Retry**: If network connectivity drops or the server reboots, FitBot renders an inline error card with a one-click "Retry Request" button.
+- **One-Click Conversation Export**: Download the complete coaching conversation and tailored fitness plans directly to your device as a formatted `.md` Markdown document.
+- **Synthesized Audio Completion Cue**: Gentle dual-tone Web Audio API chime alerts the user when FitBot finishes responding, complete with a quick header mute/unmute toggle.
+- **Ultra-Smooth 60fps Experience**: Message history items and token stream animations are strictly memoized (`React.memo`) to eliminate re-render stagger on past conversation turns.
+
 ### 🛡️ AI Resilience, Guardrails & Token Protection
 To prevent quota exhaustion, provider downtime, or runaway LLM token bills, the `/api/ai-assistant/chat` pipeline incorporates multiple protective layers:
 - **Transient Error Retry**: Built-in exponential backoff (1–2 retries with 500ms/1000ms delay) on network timeouts, provider hiccups, and 429/5xx status codes.
