@@ -63,7 +63,7 @@ AI-FitnessTracker1/
 │   │   │   ├── ActivityPlanner.tsx      # Multi-day AI workout routine generator
 │   │   │   ├── Weather.tsx              # Live forecast & AQI monitoring
 │   │   │   ├── Blog.tsx / BlogPost.tsx  # Fitness articles & news feed
-│   │   │   ├── Profile.tsx              # User metrics & PDF export
+│   │   │   ├── Profile.tsx              # User metrics, PDF & CSV export
 │   │   │   ├── Login.tsx                # Auth form (Sign in / Sign up)
 │   │   │   ├── GoogleCallback.tsx       # Secure fragment-based OAuth handler
 │   │   │   ├── ForgotPassword.tsx       # Password reset request view
@@ -88,6 +88,7 @@ AI-FitnessTracker1/
 │   ├── test/                            # Automated unit tests (node --test)
 │   │   ├── aiAssistant.test.js          # AI payload caps validation tests
 │   │   ├── auth.test.js                 # Auth & JWT unit tests
+│   │   ├── errorHandler.test.js         # Error handling & production masking tests
 │   │   ├── estimates.test.js            # Calorie & food estimate tests
 │   │   └── passwordReset.test.js        # Password reset validation tests
 │   └── src/

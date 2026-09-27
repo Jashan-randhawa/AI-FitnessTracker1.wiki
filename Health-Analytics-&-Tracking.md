@@ -60,4 +60,4 @@ Proper hydration is essential for metabolic health and athletic recovery:
 - **Instant Calculation**: Computes your Body Mass Index:
   $$\text{BMI} = \frac{\text{Weight (kg)}}{[\text{Height (m)}]^2}$$
 - **Visual Categorization**: Underweight ($<18.5$), Normal ($18.5 - 24.9$), Overweight ($25.0 - 29.9$), or Obese ($\ge 30.0$).
-- **PDF Health Summary Export**: Download a formatted PDF report of your historical metrics, weight logs, and nutrition breakdown directly from the Profile page.
+- **Data Exports (PDF & CSV)**: Download a formatted PDF progress report or export raw CSV spreadsheets of your historical food logs and activity entries directly from the Profile page.
