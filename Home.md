@@ -2,7 +2,7 @@
 
 Welcome to the official developer documentation and technical wiki for **FitTrack AI** (Repository: [Jashan-randhawa/AI-FitnessTracker1](https://github.com/Jashan-randhawa/AI-FitnessTracker1) • Live Demo: [ai-fitness-tracker1.vercel.app](https://ai-fitness-tracker1.vercel.app)).
 
-FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operating system powered by **React 19.2**, **TypeScript 5.9**, **Tailwind CSS v4**, **Node.js**, **Express 4.19**, **MongoDB Atlas**, and **OpenRouter Generative AI**.
+FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operating system powered by **React 19.2**, **TypeScript 5.9**, **Tailwind CSS v4**, **Node.js (>=20.0.0)**, **Express 4.19**, **MongoDB Atlas**, and **OpenRouter Generative AI**.
 
 ---
 
@@ -10,12 +10,12 @@ FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operatin
 
 | Section | Description |
 |---|---|
-| 🚀 **[[Getting Started]]** | Prerequisites, environment configuration, database setup, and local run guide |
-| 🏗️ **[[Architecture & Tech Stack]]** | System architecture, frontend/backend stack, external APIs, and project layout |
-| 🧠 **[[AI Core & Features]]** | FitBot personal coach, AI Food Snap (vision), NLP nutrition estimator, and workout/meal planners |
-| 📊 **[[Health Analytics & Tracking]]** | Dynamic goal rings, activity streaks, net calorie calculation, hydration tracker, and BMI |
-| 🏋️ **[[Workout Studio & Media]]** | In-app YouTube workout video streaming, Punjabi gym pump playlists, and weather/AQI |
-| 🔌 **[[API Reference]]** | Complete REST endpoint documentation, request/response models, and JWT authentication |
+| 🚀 **[[Getting Started]]** | Prerequisites, environment configuration, database setup, unit test execution, and local run guide |
+| 🏗️ **[[Architecture & Tech Stack]]** | System architecture, frontend/backend stack, rate limiting, CI/CD pipeline, and project layout |
+| 🧠 **[[AI Core & Features]]** | FitBot personal coach, AI Food Snap (vision), NLP nutrition estimator, token guardrails, and planners |
+| 📊 **[[Health Analytics & Tracking]]** | Dynamic goal rings, interactive calendar heatmaps, activity streaks, net calories, and hydration |
+| 🏋️ **[[Workout Studio & Media]]** | In-app YouTube workout video streaming (authenticated proxy), Punjabi gym pump playlists, and weather/AQI |
+| 🔌 **[[API Reference]]** | Complete REST endpoint documentation, rate limit rules, request/response models, and JWT authentication |
 | 🌐 **[[Deployment Guide]]** | Production deployment strategies for Vercel, Render/Railway, MongoDB Atlas, and Brevo |
 
 ---
@@ -25,7 +25,7 @@ FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operatin
 ```mermaid
 graph TD
     Client["Client (React 19.2 + TypeScript + Tailwind v4 + Vite 7)"]
-    Server["Server (Node.js + Express 4.19)"]
+    Server["Server (Node.js >=20 + Express 4.19 + Rate Limiter)"]
     DB[("Database (MongoDB Atlas)")]
     OpenRouter["OpenRouter AI (LLM / Multimodal Vision)"]
     OpenMeteo["Open-Meteo (Live Weather & AQI)"]
@@ -45,8 +45,11 @@ graph TD
 ## 🌟 Key Platform Highlights
 
 - **🧠 Multimodal AI Vision & NLP**: Upload a meal photo to calculate calories and macronutrients instantly via OpenRouter vision models, or describe meals in natural language.
-- **💬 FitBot Context-Aware Coach**: A personalized conversational coach that remembers your daily calorie targets, consumed/burned metrics, and past session history.
+- **💬 FitBot Context-Aware Coach**: A personalized conversational coach that references your daily calorie targets, consumed/burned metrics, and past session history, protected by strict payload size and message count guardrails.
+- **📅 Interactive Calendar Heatmap**: Contribution-style 90-day activity and nutrition heatmaps with 4-level color intensity scaling, streak tracking, and interactive date selection across Food Log and Activity Log.
+- **🛡️ Hardened Security & Rate Limiting**: Multi-tier IP rate limiting via `express-rate-limit`, secure fragment-based Google OAuth token exchange (`#access_token=`), and generic anti-enumeration password reset flows.
 - **📊 Responsive Health Analytics**: Dynamic goal rings (Calories In, Calories Out, Active Minutes), activity streak tracker with confetti rewards, and interactive water intake log with quick-add volume presets.
 - **📱 Mobile-First Architecture**: Features a native-like fixed bottom navigation dock, `viewport-fit=cover` safe-area padding for modern smartphone notches, and full-height `100dvh` mobile chat viewports.
 - **🏋️ Workout Studio & Punjabi Playlists**: In-app embedded YouTube workout video player coupled with curated high-energy Punjabi gym pump mixes (Diljit Dosanjh, AP Dhillon, Sidhu Moosewala, Karan Aujla, Shubh).
 - **🌤️ Outdoor Training Safety**: Live Open-Meteo weather forecasts and real-time Air Quality Index (AQI) tracking for outdoor workouts.
+- **🧪 Automated Testing & CI/CD**: 17 unit tests running on Node's native test runner (`node --test`), backed by a dual-job GitHub Actions CI pipeline testing client builds and server syntax.

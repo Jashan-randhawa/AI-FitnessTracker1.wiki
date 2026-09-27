@@ -12,7 +12,24 @@ The top of the dashboard showcases three interactive SVG goal rings that scale s
 2. **Calories Out (Orange Ring)**: Tracks active calories burned from logged workouts and cardio.
 3. **Active Minutes (Blue Ring)**: Tracks physical activity duration against your daily goal (e.g. 45 mins).
 
-$$	ext{Net Calories} = 	ext{Calories Consumed} - 	ext{Calories Burned}$$
+$$\text{Net Calories} = \text{Calories Consumed} - \text{Calories Burned}$$
+
+---
+
+## 📅 Interactive Calendar Heatmap (`CalendarHeatmap`)
+
+FitTrack AI features an interactive, contribution-style calendar heatmap embedded in both the **Food Log** and **Activity Log** pages:
+
+- **90-Day Visual Window**: Displays the past 12–13 weeks organized by day of the week (Mon–Sun).
+- **4-Level Intensity Scale**:
+  - `Level 0` (Empty): No activity or food logged for the day.
+  - `Level 1` (Light): 1–499 kcal (Food) / 1–199 kcal (Activity).
+  - `Level 2` (Medium): 500–1,199 kcal (Food) / 200–399 kcal (Activity).
+  - `Level 3` (High): 1,200–1,999 kcal (Food) / 400–699 kcal (Activity).
+  - `Level 4` (Maximum): $\ge 2,000$ kcal (Food) / $\ge 700$ kcal (Activity).
+- **Streak Calculation**: Automatically computes **Current Streak** and **Max Streak** from contiguous logged days.
+- **Interactive Day Selection**: Clicking any square filters the active log table directly to that selected date for instant inspection.
+- **Hover Tooltips**: Native browser and custom tooltips showing the formatted date, day of week, and exact calorie count.
 
 ---
 
@@ -41,6 +58,6 @@ Proper hydration is essential for metabolic health and athletic recovery:
 ## ⚖️ Automated BMI & Body Metrics
 
 - **Instant Calculation**: Computes your Body Mass Index:
-  $$	ext{BMI} = rac{	ext{Weight (kg)}}{[	ext{Height (m)}]^2}$$
-- **Visual Categorization**: Underweight ($<18.5$), Normal ($18.5 - 24.9$), Overweight ($25.0 - 29.9$), or Obese ($ge 30.0$).
+  $$\text{BMI} = \frac{\text{Weight (kg)}}{[\text{Height (m)}]^2}$$
+- **Visual Categorization**: Underweight ($<18.5$), Normal ($18.5 - 24.9$), Overweight ($25.0 - 29.9$), or Obese ($\ge 30.0$).
 - **PDF Health Summary Export**: Download a formatted PDF report of your historical metrics, weight logs, and nutrition breakdown directly from the Profile page.

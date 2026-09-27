@@ -11,40 +11,52 @@ FitTrack AI is engineered as a decoupled modern web application with a high-perf
 - **Language**: TypeScript ~5.9
 - **Build Engine**: Vite 7.x
 - **Design System**: Tailwind CSS v4 (using modernized `@theme` syntax)
-- **Routing**: React Router v7
+- **Routing**: React Router v7 (`react-router-dom` 7.18+)
 - **Motion & Micro-interactions**: Framer Motion 12.x
 - **Data Visualization**: Recharts 3.x (Goal rings, calorie balance charts, macro breakdowns)
+- **Heatmap Visualization**: Custom SVG/Tailwind `CalendarHeatmap` (90-day activity & nutrition visual grid)
 - **Icons**: Lucide React
 - **Toast Notifications**: React Hot Toast
 
 ### Backend Architecture (`server/`)
-- **Runtime**: Node.js (v18+)
+- **Runtime**: Node.js `>=20.0.0`
 - **Application Framework**: Express.js 4.19
 - **Database & ODM**: MongoDB with Mongoose 8.x
 - **Authentication**: Stateless JSON Web Tokens (JWT) signed with HS256 + bcryptjs password hashing
-- **File Ingestion**: Multer (in-memory buffer handling for vision image uploads)
-- **Security Middleware**: Helmet (HTTP security headers), CORS whitelist
+- **Rate Limiting**: Multi-tier IP rate limiting via `express-rate-limit` (auth, password reset, AI, YouTube)
+- **File Ingestion**: Multer 2.4.x (in-memory buffer handling for vision image uploads)
+- **HTTP Logging**: Morgan 1.12.x
+- **Security Middleware**: Helmet (HTTP security headers), CORS whitelist, environment-gated error handlers
+- **Testing**: Built-in Node.js test runner (`node --test test/*.test.js`)
 
 ### External Cloud & AI Services
 - **OpenRouter AI**: Multi-model gateway for GPT-4o / Claude 3.5 / open-source vision and LLMs for food recognition and conversational coaching.
 - **Open-Meteo**: Free, real-time meteorological API providing temperature, humidity, wind, and Air Quality Index (AQI) without API key requirements.
-- **RapidAPI (YouTube138)**: Workout video discovery and embedded in-app video streaming.
+- **RapidAPI (YouTube138)**: Workout video discovery and embedded in-app video streaming via authenticated backend proxy.
 - **Brevo API**: High-deliverability transactional HTTPS email API for expiring password reset tokens.
 - **NewsAPI**: Live health and fitness news feeds.
+
+### CI/CD Pipeline
+- **Continuous Integration**: GitHub Actions ([`.github/workflows/ci.yml`](https://github.com/Jashan-randhawa/AI-FitnessTracker1/actions/workflows/ci.yml))
+  - **Client Job**: `npm ci` ➔ ESLint (`npm run lint`) ➔ TypeScript Typecheck & Vite Build (`npm run build`)
+  - **Server Job**: `npm ci` ➔ Syntax verification (`node -c`) ➔ App module loading check ➔ Unit tests (`npm test`)
 
 ---
 
 ## 📂 Repository Layout
 
-```
+```text
 AI-FitnessTracker1/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                       # GitHub Actions CI workflow (lint, build, test)
 ├── client/                              # React 19 + Vite Client
 │   ├── public/                          # Favicons and static assets
 │   ├── src/
 │   │   ├── Pages/                       # Application Views
 │   │   │   ├── Dashboard.tsx            # Analytics, dynamic rings, streak, water
-│   │   │   ├── FoodLog.tsx              # Nutrition logging & AI food photo snap
-│   │   │   ├── ActivityLog.tsx          # Exercise & calorie burn tracker
+│   │   │   ├── FoodLog.tsx              # Nutrition logging, AI food snap & heatmap
+│   │   │   ├── ActivityLog.tsx          # Exercise & calorie burn tracker & heatmap
 │   │   │   ├── AIAssistant.tsx          # FitBot AI chat interface
 │   │   │   ├── Workouts.tsx             # Video library & Punjabi playlists
 │   │   │   ├── MealPlanner.tsx          # Multi-day AI meal plan generator
@@ -53,10 +65,14 @@ AI-FitnessTracker1/
 │   │   │   ├── Blog.tsx / BlogPost.tsx  # Fitness articles & news feed
 │   │   │   ├── Profile.tsx              # User metrics & PDF export
 │   │   │   ├── Login.tsx                # Auth form (Sign in / Sign up)
+│   │   │   ├── GoogleCallback.tsx       # Secure fragment-based OAuth handler
+│   │   │   ├── ForgotPassword.tsx       # Password reset request view
+│   │   │   ├── ResetPassword.tsx        # Password update view
 │   │   │   └── Onboarding.tsx           # Initial setup questionnaire
 │   │   ├── components/                  # Reusable UI Components
 │   │   │   ├── BottomNav.tsx            # Mobile fixed bottom navigation dock
 │   │   │   ├── Sidebar.tsx              # Responsive sidebar & mobile slide-drawer
+│   │   │   ├── CalendarHeatmap.tsx      # 90-day activity & nutrition visual heatmap
 │   │   │   ├── Logo.tsx                 # Dynamic SVG animated logo
 │   │   │   ├── DateDropdown.tsx         # Date picker dropdown
 │   │   │   └── ui/                      # Buttons, inputs, modals, cards
@@ -64,15 +80,25 @@ AI-FitnessTracker1/
 │   │   │   ├── AppContext.tsx           # Global user profile, food, activity state
 │   │   │   └── Themecontext.tsx         # Dark / Light theme toggle state
 │   │   └── configs/api.ts               # Axios client instance with Bearer interceptor
+│   ├── index.html                       # Viewport-fit HTML entry
+│   └── vite.config.ts                   # Vite build configuration
 │
-└── server/                              # Node.js + Express API Server
-    ├── server.js                        # Server entry point
-    └── src/
-        ├── app.js                       # Express app configuration & middleware
-        ├── config/db.js                 # MongoDB connection logic
-        ├── models/                      # Mongoose schemas (User, Food, Activity, Water, Blog, Chat)
-        ├── controllers/                 # Request handlers (auth, food, activity, ai, user)
-        ├── routes/                      # Express route definitions
-        ├── middleware/                  # JWT auth, Multer upload, error handling
-        └── services/                    # OpenRouter AI & Brevo email dispatchers
+├── server/                              # Express + MongoDB API
+│   ├── server.js                        # Server entry point
+│   ├── test/                            # Automated unit tests (node --test)
+│   │   ├── aiAssistant.test.js          # AI payload caps validation tests
+│   │   ├── auth.test.js                 # Auth & JWT unit tests
+│   │   ├── estimates.test.js            # Calorie & food estimate tests
+│   │   └── passwordReset.test.js        # Password reset validation tests
+│   └── src/
+│       ├── app.js                       # Express app configuration & middleware
+│       ├── config/db.js                 # MongoDB connection logic
+│       ├── models/                      # Mongoose schemas (User, Food, Activity, Water, Blog, Chat)
+│       ├── controllers/                 # Request handlers (auth, food, activity, ai, user)
+│       ├── routes/                      # Express route definitions
+│       ├── middleware/                  # JWT auth, rateLimiter, multer, error handling
+│       └── services/                    # OpenRouter AI & Brevo email dispatchers
+│
+├── IMPLEMENTATION_GUIDE.md              # Architecture and deployment guide
+└── LICENSE                              # MIT License
 ```

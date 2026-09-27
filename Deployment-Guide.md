@@ -24,13 +24,14 @@ This guide covers deploying **FitTrack AI** to production cloud platforms.
 3. Configure the service:
    - **Root Directory**: `server`
    - **Environment**: `Node`
+   - **Node Version**: `>=20.0.0`
    - **Build Command**: `npm install`
    - **Start Command**: `node server.js`
 4. Add Environment Variables:
    - `NODE_ENV`: `production`
    - `PORT`: `10000`
    - `MONGODB_URI`: *Your MongoDB Atlas Connection String*
-   - `JWT_SECRET`: *A secure random secret*
+   - `JWT_SECRET`: *A secure random secret (min 32 chars)*
    - `OPENROUTER_API_KEY`: *Your OpenRouter API Key*
    - `CLIENT_URL`: `https://ai-fitness-tracker1.vercel.app`
 5. Deploy service. Note your public backend URL (e.g. `https://fittrack-api.onrender.com`).
@@ -47,15 +48,22 @@ This guide covers deploying **FitTrack AI** to production cloud platforms.
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
 4. Add Environment Variable:
-   - `VITE_STRAPI_API_URL`: `https://fittrack-api.onrender.com/` *(Note trailing slash)*
-5. Click **Deploy**.
+   - `VITE_API_URL`: `https://fittrack-api.onrender.com`
+   *(Legacy `VITE_STRAPI_API_URL` is also supported for backward compatibility).*
+5. The repository includes `client/vercel.json` for client-side single page app routing:
+   ```json
+   { "rewrites": [{ "source": "/(.*)", "destination": "/" }] }
+   ```
+6. Click **Deploy**.
 
 ---
 
 ## 🔄 Post-Deployment Verification
 
-1. Navigate to your deployed Vercel domain.
-2. Sign up a new user account.
-3. Verify that the dynamic goal rings render and the water tracker increments properly.
-4. Test the **AI Food Snap** by uploading an image.
-5. Open **AI Assistant** and chat with FitBot.
+1. Verify that the GitHub Actions CI workflow ([`.github/workflows/ci.yml`](https://github.com/Jashan-randhawa/AI-FitnessTracker1/actions/workflows/ci.yml)) completed cleanly.
+2. Navigate to your deployed Vercel domain.
+3. Sign up a new user account.
+4. Verify that the dynamic goal rings render and the water tracker increments properly.
+5. Inspect the **90-Day Calendar Heatmap** on Food Log and Activity Log.
+6. Test the **AI Food Snap** by uploading an image.
+7. Open **AI Assistant** and chat with FitBot.

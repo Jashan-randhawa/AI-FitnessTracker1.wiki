@@ -17,6 +17,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 ### Register Local Account
 - **Endpoint**: `POST /api/auth/local/register`
+- **Rate Limit**: 5 requests / 15 minutes
 - **Body**:
 ```json
 {
@@ -29,26 +30,46 @@ Authorization: Bearer <JWT_TOKEN>
 
 ### Login Local Account
 - **Endpoint**: `POST /api/auth/local`
+- **Rate Limit**: 5 requests / 15 minutes
 - **Body**: `{ "identifier": "jashan@example.com", "password": "Password123!" }`
 - **Response (`200 OK`)**: `{ "jwt": "...", "user": { ... } }`
 
+### Google OAuth Callback
+- **Endpoint**: `GET /api/connect/google/callback`
+- **Mechanism**: Extracts access token and redirects to the frontend using URL fragment (`#access_token=`) to avoid exposing tokens in browser history and HTTP Referer headers.
+
+### Password Reset Request
+- **Endpoint**: `POST /api/password-reset/request`
+- **Rate Limit**: 3 requests / 1 hour
+- **Body**: `{ "email": "jashan@example.com" }`
+- **Response (`200 OK`)**: `{ "message": "If that email exists in our system, a password reset link has been sent." }`
+  *(Returns a generic response regardless of whether the email exists to prevent user/email enumeration).*
+
+### Password Reset Execution
+- **Endpoint**: `POST /api/password-reset/reset`
+- **Rate Limit**: 3 requests / 1 hour
+- **Body**: `{ "token": "a1b2c3d4...", "newPassword": "NewSecurePassword123!" }`
+- **Response (`200 OK`)**: `{ "message": "Password has been successfully reset. You may now log in with your new password." }`
+
 ### Fetch Authenticated User
 - **Endpoint**: `GET /api/users/me`
+- **Access**: Private (Bearer JWT)
 - **Response (`200 OK`)**: Current user profile with height, weight, daily goals, and onboarding answers.
 
 ### Update Profile & Metrics
 - **Endpoint**: `PUT /api/users/:id`
+- **Access**: Private (Bearer JWT)
 - **Body**: `{ "height": 180, "weight": 78, "calorieTarget": 2200, "waterTarget": 3000 }`
 
 ---
 
 ## 🥗 2. Food & Nutrition Logging (`/api/foodlogs`)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/foodlogs?date=YYYY-MM-DD` | Retrieve all meals logged for specific date |
-| `POST` | `/api/foodlogs` | Create a new food log entry |
-| `DELETE` | `/api/foodlogs/:id` | Remove a food log record |
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/foodlogs?date=YYYY-MM-DD` | Retrieve all meals logged for specific date | Private |
+| `POST` | `/api/foodlogs` | Create a new food log entry | Private |
+| `DELETE` | `/api/foodlogs/:id` | Remove a food log record | Private |
 
 #### Create Food Log Body
 ```json
@@ -67,21 +88,21 @@ Authorization: Bearer <JWT_TOKEN>
 
 ## 🏃 3. Activity & Exercise Logging (`/api/activitylogs`)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/activitylogs?date=YYYY-MM-DD` | Retrieve all workouts for date |
-| `POST` | `/api/activitylogs` | Log workout with duration and calories burned |
-| `DELETE` | `/api/activitylogs/:id` | Remove an activity entry |
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/activitylogs?date=YYYY-MM-DD` | Retrieve all workouts for date | Private |
+| `POST` | `/api/activitylogs` | Log workout with duration and calories burned | Private |
+| `DELETE` | `/api/activitylogs/:id` | Remove an activity entry | Private |
 
 ---
 
 ## 💧 4. Water Intake Logging (`/api/waterlogs`)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/waterlogs?date=YYYY-MM-DD` | Fetch total water volume consumed for date |
-| `POST` | `/api/waterlogs` | Log water intake (`{ "amount": 250, "date": "2026-09-14" }`) |
-| `DELETE` | `/api/waterlogs/:id` | Delete water entry |
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/waterlogs?date=YYYY-MM-DD` | Fetch total water volume consumed for date | Private |
+| `POST` | `/api/waterlogs` | Log water intake (`{ "amount": 250, "date": "2026-09-14" }`) | Private |
+| `DELETE` | `/api/waterlogs/:id` | Delete water entry | Private |
 
 ---
 
@@ -89,7 +110,21 @@ Authorization: Bearer <JWT_TOKEN>
 
 ### Chat with FitBot Coach
 - **Endpoint**: `POST /api/ai-assistant/chat`
-- **Body**: `{ "message": "Suggest a high-protein post-workout snack under 200 calories" }`
+- **Access**: Private (Bearer JWT)
+- **Rate Limit**: 20 requests / 1 minute
+- **Payload Constraints**:
+  - `messages`: Array of max 50 items.
+  - `message.content`: Max 4,000 characters per message.
+  - `userContext`: Max 5,000 characters.
+- **Body**:
+```json
+{
+  "messages": [
+    { "role": "user", "content": "Suggest a high-protein post-workout snack under 200 calories" }
+  ],
+  "userContext": "Target: 2200 kcal, Weight: 78kg"
+}
+```
 - **Response (`200 OK`)**:
 ```json
 {
@@ -100,6 +135,8 @@ Authorization: Bearer <JWT_TOKEN>
 
 ### AI Food Snap (Vision Analysis)
 - **Endpoint**: `POST /api/image-analysis`
+- **Access**: Private (Bearer JWT)
+- **Rate Limit**: 20 requests / 1 minute
 - **Content-Type**: `multipart/form-data`
 - **Form Field**: `image` (Binary file upload)
 - **Response (`200 OK`)**:
@@ -117,5 +154,37 @@ Authorization: Bearer <JWT_TOKEN>
 
 ### Natural Language Nutrition Estimator
 - **Endpoint**: `POST /api/food-estimate`
+- **Access**: Private (Bearer JWT)
+- **Rate Limit**: 20 requests / 1 minute
 - **Body**: `{ "description": "1 bowl oatmeal with almond milk and banana" }`
 - **Response (`200 OK`)**: `{ "calories": 290, "protein": 7, "carbs": 52, "fat": 5 }`
+
+### Calorie Burn Estimator
+- **Endpoint**: `POST /api/calorie-estimate`
+- **Access**: Private (Bearer JWT)
+- **Rate Limit**: 20 requests / 1 minute
+- **Body**: `{ "activity": "Swimming freestyle", "duration": 45 }`
+- **Response (`200 OK`)**: `{ "caloriesBurned": 380 }`
+
+---
+
+## 🎥 6. Media & Workout Video Search
+
+### Workout Video Query (RapidAPI Proxy)
+- **Endpoint**: `GET /api/youtube/search?q=full+body+hiit`
+- **Access**: Private (Bearer JWT)
+- **Rate Limit**: 30 requests / 1 minute
+- **Response (`200 OK`)**:
+```json
+{
+  "contents": [
+    {
+      "video": {
+        "videoId": "abc123xyz",
+        "title": "20 Min Full Body HIIT Workout",
+        "thumbnails": [{ "url": "https://..." }]
+      }
+    }
+  ]
+}
+```

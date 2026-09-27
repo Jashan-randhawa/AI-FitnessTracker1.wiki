@@ -7,7 +7,7 @@ This guide walks you through setting up and running **FitTrack AI** locally on y
 ## 📋 Prerequisites
 
 Ensure you have the following installed:
-- **Node.js**: `>= 18.0.0` (Recommended: `v20.x` or `v22.x`)
+- **Node.js**: `>= 20.0.0` (Recommended: `v20.x` or `v22.x`)
 - **npm**: `>= 8.0.0`
 - **MongoDB**: Local MongoDB instance running at `mongodb://localhost:27017` or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
 - **OpenRouter API Key**: Free or paid key from [openrouter.ai](https://openrouter.ai) for AI coaching & vision nutrition analysis
@@ -64,7 +64,13 @@ BREVO_API_KEY=your_brevo_api_key
 EMAIL_FROM="FitTrack AI <no-reply@fittrack.app>"
 ```
 
-### Step 3: Launch the Backend
+### Step 3: Run Unit Tests (Optional but Recommended)
+```bash
+npm test
+```
+> Executes the 17-test suite across authentication, token generation, calorie/food estimation, password reset, and AI guardrails using Node's native test runner (`node --test`).
+
+### Step 4: Launch the Backend
 ```bash
 npm run dev
 ```
@@ -85,8 +91,9 @@ npm install
 Create a `.env` file in `client/`:
 
 ```env
-VITE_STRAPI_API_URL=http://localhost:1337/
+VITE_API_URL=http://localhost:1337
 ```
+*(Note: Legacy `VITE_STRAPI_API_URL` is also supported for backward compatibility).*
 
 ### Step 3: Launch Vite Development Server
 ```bash
@@ -103,5 +110,5 @@ Open your browser and navigate to:
 1. Click **Sign Up** to create an account or use the quick login.
 2. Complete the onboarding questionnaire (Age, Height, Weight, Activity Level, Target Goal).
 3. Check your **Dashboard** to see your dynamic goal rings, hydration meter, and streak milestones!
-4. Navigate to **Food Log** and test the **AI Food Snap** or type a natural language meal description.
+4. Navigate to **Food Log** or **Activity Log** to view the interactive **90-Day Calendar Heatmap**, and test **AI Food Snap** or natural language meal estimation.
 5. Open **AI Assistant** to chat with FitBot about your training goals.

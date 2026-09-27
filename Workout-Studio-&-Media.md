@@ -13,8 +13,10 @@ Explore video workouts across five core disciplines:
 - **Yoga & Flexibility**: Vinyasa flows, morning stretches, and mobility drills.
 - **Core & Posture**: Abdominal circuits and lower-back stabilization.
 
-### Embedded Video Player
-Powered by RapidAPI's YouTube integration, users can search workout videos and stream them directly inside an in-app modal player without leaving the application or encountering third-party advertising redirects.
+### Embedded Video Player & Authenticated Proxy
+Powered by RapidAPI's YouTube integration, users can search workout videos and stream them directly inside an in-app modal player without leaving the application:
+- **Backend Proxy (`/api/youtube/search`)**: All video queries are routed through a protected Express proxy to shield RapidAPI credentials from client-side exposure.
+- **Security & Protection**: Endpoint is protected with JWT Bearer authentication and IP rate-limiting (`30 req/min`) to safeguard external API quotas.
 
 ---
 
