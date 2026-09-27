@@ -17,13 +17,17 @@ FitBot does not treat each message in isolation. When you open a chat session, t
 This allows FitBot to answer questions like *"What should I have for dinner?"* with precision:
 > *"Looking at your log, you've consumed 1,450 kcal and 90g of protein out of your 2,000 kcal target. I recommend a dinner with ~40g of protein, like grilled chicken breast with roasted sweet potatoes and asparagus (approx. 450 kcal)."*
 
-### 🛡️ Token Flooding & Prompt Injection Guardrails
-To prevent quota exhaustion, denial-of-service, or runaway LLM token bills, the `/api/ai-assistant/chat` endpoint enforces strict payload boundaries:
-- **Maximum Messages**: Capped at `50` messages in a single history payload.
-- **Maximum Message Length**: Capped at `4,000` characters per individual message.
-- **Maximum User Context**: Capped at `5,000` characters for user context data.
-- **IP Rate Limiting**: Capped at `20` requests per minute via `express-rate-limit`.
-- Violating payloads immediately trigger a clean `400 Bad Request` with structured error feedback before reaching OpenRouter APIs.
+### 🛡️ AI Resilience, Guardrails & Token Protection
+To prevent quota exhaustion, provider downtime, or runaway LLM token bills, the `/api/ai-assistant/chat` pipeline incorporates multiple protective layers:
+- **Transient Error Retry**: Built-in exponential backoff (1–2 retries with 500ms/1000ms delay) on network timeouts, provider hiccups, and 429/5xx status codes.
+- **Automated Model Fallback**: Failover to secondary models via `OPENROUTER_FALLBACK_MODEL` (e.g. `google/gemini-2.0-flash-001`) if the primary model fails.
+- **Dual-Tier Rate Limiting**:
+  - **Per-IP Protection**: Capped at `30` requests per minute via `aiLimiter`.
+  - **Per-User Protection**: Capped at `20` requests per minute keyed on `req.user.id` (`aiUserLimiter`) to prevent NAT exhaustion.
+- **Sliding-Window Message Truncation**: Bounded to the most recent `50` messages and `40,000` total characters without crashing ongoing sessions.
+- **In-Memory Query Cache**: 5-minute TTL cache on identical prompt hashes to conserve API credits.
+- **Activity Planner JSON Repair Retry**: Automated validation checking that model output is parseable JSON; if invalid, executes a repair prompt to ensure structured multi-day plans never fail.
+- **Graceful Degradation**: On complete upstream outages, returns an operational `503 Service Unavailable` with friendly status advice rather than exposing raw internal stack traces.
 
 ---
 

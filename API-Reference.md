@@ -111,11 +111,20 @@ Authorization: Bearer <JWT_TOKEN>
 ### Chat with FitBot Coach
 - **Endpoint**: `POST /api/ai-assistant/chat`
 - **Access**: Private (Bearer JWT)
-- **Rate Limit**: 20 requests / 1 minute
-- **Payload Constraints**:
-  - `messages`: Array of max 50 items.
-  - `message.content`: Max 4,000 characters per message.
-  - `userContext`: Max 5,000 characters.
+- **Rate Limit**:
+  - `aiLimiter`: 30 requests / 1 minute (per IP)
+  - `aiUserLimiter`: 20 requests / 1 minute (per user account post-JWT)
+- **Payload Constraints & Truncation**:
+  - `messages`: Array of max 50 items (older items gracefully truncated if exceeded).
+  - `message.content`: Max 8,000 characters per message.
+  - `totalChars`: Max 40,000 characters per conversation payload.
+  - `userContext`: Max 4,000 characters.
+- **Resilience Features**:
+  - 1–2 exponential retries on network hiccups, timeouts, and 429/5xx status codes.
+  - Automatic fallback model failover (`OPENROUTER_FALLBACK_MODEL`).
+  - Structured JSON validation and repair retry for Activity Planner.
+  - 5-minute in-memory query cache for identical prompt hashes.
+  - Graceful `503 Service Unavailable` on upstream provider outages.
 - **Body**:
 ```json
 {
@@ -128,8 +137,15 @@ Authorization: Bearer <JWT_TOKEN>
 - **Response (`200 OK`)**:
 ```json
 {
+  "success": true,
   "reply": "Greek yogurt (150g) with a handful of fresh berries gives you 17g of protein and only 130 kcal!",
-  "sessionId": "66f4..."
+  "usage": {
+    "prompt_tokens": 820,
+    "completion_tokens": 42,
+    "total_tokens": 862
+  },
+  "model": "openai/gpt-4o-mini",
+  "cached": false
 }
 ```
 
@@ -188,3 +204,21 @@ Authorization: Bearer <JWT_TOKEN>
   ]
 }
 ```
+
+---
+
+## 🩺 7. System Health & Observability
+
+### Uptime & Database Health Check
+- **Endpoint**: `GET /api/health`
+- **Access**: Public
+- **Response (`200 OK` or `503 Service Unavailable`)**:
+```json
+{
+  "status": "ok",
+  "uptime": 1420,
+  "timestamp": "2026-09-27T12:00:00.000Z",
+  "database": "connected"
+}
+```
+- **X-Request-Id Correlation Header**: Returned on all responses (`X-Request-Id: 8b09a266-b698-4ec6-b48a-46ba1bef9bda`) for trace correlation across structured logs.

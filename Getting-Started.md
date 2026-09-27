@@ -51,6 +51,9 @@ JWT_EXPIRES_IN=30d
 
 # Artificial Intelligence (OpenRouter)
 OPENROUTER_API_KEY=sk-or-v1-your_openrouter_api_key_here
+OPENROUTER_MODEL=openai/gpt-4o-mini
+OPENROUTER_FALLBACK_MODEL=google/gemini-2.0-flash-001
+LOG_LEVEL=info
 
 # External Media & News APIs (Optional)
 NEWS_API_KEY=your_newsapi_key
@@ -68,7 +71,7 @@ EMAIL_FROM="FitTrack AI <no-reply@fittrack.app>"
 ```bash
 npm test
 ```
-> Executes the 23-test suite across authentication, token generation, calorie/food estimation, password reset, AI guardrails, and production error masking using Node's native test runner (`node --test`).
+> Executes the 35-test suite across authentication, token generation, calorie/food estimation, password reset, AI resilience, prompt generation, structured logging, health checks, and production error masking using Node's native test runner (`node --test`).
 
 ### Step 4: Launch the Backend
 ```bash

@@ -45,11 +45,12 @@ graph TD
 ## 🌟 Key Platform Highlights
 
 - **🧠 Multimodal AI Vision & NLP**: Upload a meal photo to calculate calories and macronutrients instantly via OpenRouter vision models, or describe meals in natural language.
-- **💬 FitBot Context-Aware Coach**: A personalized conversational coach that references your daily calorie targets, consumed/burned metrics, and past session history, protected by strict payload size and message count guardrails.
+- **💬 FitBot Context-Aware Coach**: A personalized conversational coach referencing your daily calorie targets and workout metrics, fortified with exponential retries, automatic model fallback (`OPENROUTER_FALLBACK_MODEL`), in-memory query caching, sliding-window truncation, and Activity Planner JSON repair.
 - **📅 Interactive Calendar Heatmap**: Contribution-style 90-day activity and nutrition heatmaps with 4-level color intensity scaling, streak tracking, and interactive date selection across Food Log and Activity Log.
-- **🛡️ Hardened Security & Rate Limiting**: Multi-tier IP rate limiting via `express-rate-limit`, secure fragment-based Google OAuth token exchange (`#access_token=`), and generic anti-enumeration password reset flows.
+- **🛡️ Hardened Security & Multi-Tier Rate Limiting**: Dual-tier rate limiting (IP-based and per-user `aiUserLimiter` keyed on `req.user.id`), fragment-based Google OAuth token exchange (`#access_token=`), and generic anti-enumeration password reset flows.
+- **📋 Structured Logging & Observability**: Production JSON logger with secret scrubbing, `X-Request-Id` correlation tracing across all requests, and dedicated `GET /api/health` uptime and MongoDB connection monitoring.
 - **📊 Responsive Health Analytics**: Dynamic goal rings (Calories In, Calories Out, Active Minutes), activity streak tracker with confetti rewards, and interactive water intake log with quick-add volume presets.
 - **📱 Mobile-First Architecture**: Features a native-like fixed bottom navigation dock, `viewport-fit=cover` safe-area padding for modern smartphone notches, and full-height `100dvh` mobile chat viewports.
 - **🏋️ Workout Studio & Punjabi Playlists**: In-app embedded YouTube workout video player coupled with curated high-energy Punjabi gym pump mixes (Diljit Dosanjh, AP Dhillon, Sidhu Moosewala, Karan Aujla, Shubh).
 - **🌤️ Outdoor Training Safety**: Live Open-Meteo weather forecasts and real-time Air Quality Index (AQI) tracking for outdoor workouts.
-- **🧪 Automated Testing & CI/CD**: 17 unit tests running on Node's native test runner (`node --test`), backed by a dual-job GitHub Actions CI pipeline testing client builds and server syntax.
+- **🧪 Automated Testing & CI/CD**: 35 unit tests across 13 test suites running on Node's native test runner (`node --test`), backed by a dual-job GitHub Actions CI pipeline testing client builds and server syntax.
