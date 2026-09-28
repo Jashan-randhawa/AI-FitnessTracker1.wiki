@@ -13,6 +13,7 @@ FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operatin
 | 🚀 **[[Getting Started]]** | Prerequisites, environment configuration, database setup, unit test execution, and local run guide |
 | 🏗️ **[[Architecture & Tech Stack]]** | System architecture, frontend/backend stack, rate limiting, CI/CD pipeline, and project layout |
 | 📦 **[[Modular Packages]]** | 7 decoupled npm libraries published under `@jashan-randhawa/*` on GitHub Packages |
+| 📑 **[[Engineering Audits & Changelog\|Engineering-Audits-and-Changelog]]** | Architecture audits, security reviews, CI failure RCA, and version release changelogs |
 | 🧠 **[[AI Core & Features]]** | FitBot personal coach, AI Food Snap (vision), NLP nutrition estimator, token guardrails, and planners |
 | 📊 **[[Health Analytics & Tracking]]** | Dynamic goal rings, interactive calendar heatmaps, activity streaks, net calories, and hydration |
 | 🏋️ **[[Workout Studio & Media]]** | In-app YouTube workout video streaming (authenticated proxy), Punjabi gym pump playlists, and weather/AQI |

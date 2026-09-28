@@ -4,6 +4,7 @@
 - **[[Getting Started]]**
 - **[[Architecture & Tech Stack]]**
 - **[[Modular Packages]]**
+- **[[Engineering Audits & Changelog|Engineering-Audits-and-Changelog]]**
 - **[[AI Core & Features]]**
 - **[[Health Analytics & Tracking]]**
 - **[[Workout Studio & Media]]**
