@@ -12,6 +12,7 @@ FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operatin
 |---|---|
 | 🚀 **[[Getting Started]]** | Prerequisites, environment configuration, database setup, unit test execution, and local run guide |
 | 🏗️ **[[Architecture & Tech Stack]]** | System architecture, frontend/backend stack, rate limiting, CI/CD pipeline, and project layout |
+| 📦 **[[Modular Packages]]** | 7 decoupled npm libraries published under `@jashan-randhawa/*` on GitHub Packages |
 | 🧠 **[[AI Core & Features]]** | FitBot personal coach, AI Food Snap (vision), NLP nutrition estimator, token guardrails, and planners |
 | 📊 **[[Health Analytics & Tracking]]** | Dynamic goal rings, interactive calendar heatmaps, activity streaks, net calories, and hydration |
 | 🏋️ **[[Workout Studio & Media]]** | In-app YouTube workout video streaming (authenticated proxy), Punjabi gym pump playlists, and weather/AQI |
@@ -53,4 +54,5 @@ graph TD
 - **📱 Mobile-First Architecture**: Features a native-like fixed bottom navigation dock, `viewport-fit=cover` safe-area padding for modern smartphone notches, and full-height `100dvh` mobile chat viewports.
 - **🏋️ Workout Studio & Punjabi Playlists**: In-app embedded YouTube workout video player coupled with curated high-energy Punjabi gym pump mixes (Diljit Dosanjh, AP Dhillon, Sidhu Moosewala, Karan Aujla, Shubh).
 - **🌤️ Outdoor Training Safety**: Live Open-Meteo weather forecasts and real-time Air Quality Index (AQI) tracking for outdoor workouts.
+- **📦 Modular Package Ecosystem**: 7 standalone, decoupled npm libraries published under `@jashan-randhawa/*` on GitHub Packages—including resilient AI clients, dual-tier rate limiters, generic calendar heatmaps, headless workout session hooks, and Framer Motion presets.
 - **🧪 Automated Testing & CI/CD**: 35 unit tests across 13 test suites running on Node's native test runner (`node --test`), backed by a dual-job GitHub Actions CI pipeline testing client builds and server syntax.

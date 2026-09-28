@@ -43,6 +43,16 @@ FitTrack AI is engineered as a decoupled modern web application with a high-perf
   - **Client Job**: `npm ci` ➔ ESLint (`npm run lint`) ➔ TypeScript Typecheck & Vite Build (`npm run build`)
   - **Server Job**: `npm ci` ➔ Syntax verification (`node -c`) ➔ App module loading check ➔ Unit tests (`npm test`)
 
+### 📦 Modular Packages Layer ([GitHub Packages](https://github.com/Jashan-randhawa/AI-FitnessTracker1/pkgs/npm))
+Core domain logic, rate limiting, and interaction hooks are decoupled into standalone packages published under `@jashan-randhawa/*`:
+- **`@jashan-randhawa/openrouter-resilient-client`**: Resilient OpenRouter LLM client with automatic fallback failover, jittered retry, and clean JSON extraction.
+- **`@jashan-randhawa/express-ai-guard`**: Dual-tier rate limiting (IP + authenticated user ID), request ID correlation, secret scrubbing, and production error masking.
+- **`@jashan-randhawa/react-calendar-heatmap-streaks`**: Generic `<Heatmap<T>>` with 4-level color themes, local timezone calculation, and streak tracking.
+- **`@jashan-randhawa/react-workout-tracker`**: Headless `useWorkoutSession` hook, rest countdown timers, and live workout modal UI.
+- **`@jashan-randhawa/react-motion-presets`**: Accessible Framer Motion presets, `AnimatedNumber`, `StreamingWordReveal`, and `CollapsibleCard`.
+- **`@jashan-randhawa/fitness-utils`**: Multi-entrypoint fitness math (`.`), React audio/speech hooks (`./react`), and PDF report export (`./pdf`).
+- **`@jashan-randhawa/ai-nutrition-estimator`**: Multimodal nutrition intelligence engine with 5-minute TTL caching and medical disclaimers.
+
 ---
 
 ## 📂 Repository Layout
