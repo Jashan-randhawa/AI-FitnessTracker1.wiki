@@ -15,6 +15,23 @@ This page documents the foundational engineering assessments, root-cause analyse
 
 ## 1. Release Changelog
 
+### Version 2.4.0 (2026-10-01) — Email Delivery Resilience (F1–F5) & Profile Customization
+- **🛡️ 5-Layer Password Reset Resilience (F1–F5)**:
+  - **F1 (Double-Click Interceptor)**: Synchronous `useRef` guard blocks rapid double-clicks on submit/resend before React state re-renders.
+  - **F2 (60s Token Debounce)**: Suppresses duplicate reset token generation and Brevo email dispatches if an active token was issued within 60 seconds, preserving the active link and avoiding inbox clutter.
+  - **F3 (Retry Hardening)**: Halts retry loops immediately on request timeouts to eliminate duplicate email dispatches after remote acceptance.
+  - **F4 (Distributed Rate Limiting)**: Atomic Redis rate limiting with automatic in-memory fallback.
+  - **F5 (Request Tracing)**: End-to-end `requestId` propagation across controllers, background dispatch, and security audit logs.
+- **👤 Profile Username Customization**: Live username editing in Profile with length validation (3–30 characters), case-insensitive MongoDB collision checks returning `409 Conflict`, and zero-reload state synchronization.
+- **🧪 134 Unit & Integration Tests Passing**: 134/134 tests passing across 35 test suites with zero failures.
+
+### Version 2.3.0 (2026-10-01) — Unified Dual Sign-In Architecture (Google OAuth + Password)
+- **One Account, Two Sign-In Methods**: Enables linking Google OAuth and standard password credentials to a single shared MongoDB record.
+- **6-Case Account Linking Matrix**: Automated safe linking, mismatch rejection, and unverified account reclaiming.
+- **Session Safety & Instant Revocation**: Real-time token revocation on password change/reset via `passwordChangedAt` verification, plus 15-minute step-up authentication.
+- **Unified Password Policy & History Prevention**: Rolling 5-password history protection blocking password reuse.
+- **Signup Email Verification Flow**: Built-in 24-hour verification tokens with dedicated confirmation screens.
+
 ### Version 2.1.0 (2026-09-28) — Modular Packages & Resilient AI Architecture
 - **📦 Modular Packages Ecosystem**: Published 7 decoupled, production-grade npm packages to **GitHub Packages** under `@jashan-randhawa/*`:
   - `@jashan-randhawa/openrouter-resilient-client`

@@ -34,32 +34,67 @@ Authorization: Bearer <JWT_TOKEN>
 - **Body**: `{ "identifier": "jashan@example.com", "password": "Password123!" }`
 - **Response (`200 OK`)**: `{ "jwt": "...", "user": { ... } }`
 
-### Google OAuth Callback
-- **Endpoint**: `GET /api/connect/google/callback`
-- **Mechanism**: Extracts access token and redirects to the frontend using URL fragment (`#access_token=`) to avoid exposing tokens in browser history and HTTP Referer headers.
+### Google OAuth Callback & Session Exchange
+- **Initiate**: `GET /api/connect/google` (Redirects to Google consent)
+- **Callback**: `GET /api/connect/google/callback` (Redirects to frontend with `#access_token=`)
+- **Exchange Token**: `POST /api/auth/google/callback`
+  - **Body**: `{ "access_token": "ya29..." }`
+  - **Response (`200 OK`)**: `{ "jwt": "...", "user": { "id": "...", "username": "...", "googleLinked": true } }`
 
-### Password Reset Request
-- **Endpoint**: `POST /api/password-reset/request`
-- **Rate Limit**: 3 requests / 1 hour
-- **Body**: `{ "email": "jashan@example.com" }`
-- **Response (`200 OK`)**: `{ "message": "If that email exists in our system, a password reset link has been sent." }`
-  *(Returns a generic response regardless of whether the email exists to prevent user/email enumeration).*
+### Email Verification
+- **Confirm Token**: `POST /api/auth/verify-email`
+  - **Body**: `{ "token": "64_char_hex_token" }`
+  - **Response (`200 OK`)**: `{ "message": "Email verified successfully. You may now sign in." }`
+- **Resend Token**: `POST /api/auth/resend-verification`
+  - **Rate Limit**: 3 requests / 15 minutes
+  - **Body**: `{ "email": "user@example.com" }`
 
-### Password Reset Execution
-- **Endpoint**: `POST /api/password-reset/reset`
-- **Rate Limit**: 3 requests / 1 hour
-- **Body**: `{ "token": "a1b2c3d4...", "newPassword": "NewSecurePassword123!" }`
-- **Response (`200 OK`)**: `{ "message": "Password has been successfully reset. You may now log in with your new password." }`
+### Password Management (Add / Update)
+- **Endpoint**: `POST /api/users/me/password`
+- **Access**: Private (Bearer JWT)
+- **Rate Limit**: 5 requests / 15 minutes
+- **Body (Set first password on OAuth)**: `{ "newPassword": "SecurePassword123!" }`
+- **Body (Update existing password)**: `{ "currentPassword": "OldPassword123!", "newPassword": "SecurePassword123!" }`
+- **Step-Up Requirement**: Stale sessions (>15 min) receive `401 reauth_required`.
+
+### Password Reset Flow (Brevo HTTPS)
+- **Request Link**: `POST /api/password-reset/request`
+  - **Rate Limit**: 3 requests / 1 hour
+  - **Cooldown**: 60-second active token debouncing (prevents duplicate dispatches)
+  - **Body**: `{ "email": "user@example.com" }`
+- **Validate Token**: `GET /api/password-reset/validate?code=TOKEN`
+  - **Response (`200 OK`)**: `{ "valid": true, "message": "Token is valid." }`
+- **Reset Password**: `POST /api/password-reset/reset`
+  - **Body**: `{ "code": "TOKEN", "newPassword": "SecurePassword123!" }`
+  - **Password History**: Enforces rolling 5-password history protection.
+
+### Email Webhook Receiver
+- **Endpoint**: `POST /api/webhooks/email?key=YOUR_BREVO_WEBHOOK_KEY`
+- **Access**: Timing-safe HMAC / Key Header
+- **Rate Limit**: 120 requests / 1 minute
+- **Body**: Event array from Brevo (`delivered`, `hard_bounce`, `soft_bounce`, `spam`)
 
 ### Fetch Authenticated User
 - **Endpoint**: `GET /api/users/me`
 - **Access**: Private (Bearer JWT)
 - **Response (`200 OK`)**: Current user profile with height, weight, daily goals, and onboarding answers.
 
-### Update Profile & Metrics
-- **Endpoint**: `PUT /api/users/:id`
+### Update Profile & Username
+- **Endpoint**: `PUT /api/users/:id` or `PUT /api/users/me`
 - **Access**: Private (Bearer JWT)
-- **Body**: `{ "height": 180, "weight": 78, "calorieTarget": 2200, "waterTarget": 3000 }`
+- **Body**:
+```json
+{
+  "username": "jashan_fitness",
+  "age": 28,
+  "height": 180,
+  "weight": 78,
+  "goal": "maintain",
+  "dailycaloriesintake": 2200,
+  "dailycaloriesburned": 600
+}
+```
+- **Validation**: Username is validated for 3–30 characters and uniqueness. Returns `409 Conflict` if taken.
 
 ---
 
