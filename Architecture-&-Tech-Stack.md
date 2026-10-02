@@ -29,7 +29,7 @@ FitTrack AI is engineered as a decoupled modern web application with a high-perf
 - **Structured Logging & Tracing**: Structured JSON Logger (`LOG_LEVEL`), secret scrubber (passwords, tokens, API keys), request ID correlation middleware (`X-Request-Id`), and HTTP access logging
 - **Health & Monitoring**: Production health check endpoint (`GET /api/health`) reporting live MongoDB connection state, uptime, and timestamp
 - **Security Middleware**: Helmet (HTTP security headers), CORS whitelist, environment-gated error handlers, production database error masking
-- **Testing**: Built-in Node.js test runner (`node --test test/*.test.js`) with **35 passing unit tests** across 13 suites
+- **Testing**: Built-in Node.js test runner (`node --test test/*.test.js`) with **139 passing unit tests** across 37 suites
 
 ### External Cloud & AI Services
 - **OpenRouter AI**: Multi-model gateway for GPT-4o / Claude 3.5 / open-source vision and LLMs for food recognition and conversational coaching.

@@ -71,7 +71,7 @@ EMAIL_FROM="FitTrack AI <no-reply@fittrack.app>"
 ```bash
 npm test
 ```
-> Executes the 35-test suite across authentication, token generation, calorie/food estimation, password reset, AI resilience, prompt generation, structured logging, health checks, and production error masking using Node's native test runner (`node --test`).
+> Executes the **139-test suite across 37 suites** covering authentication & JWT, dual sign-in matrix & password policies, signup email verification, Brevo transactional email resilience (F1–F5), calorie/food estimation, AI prompt guardrails & fallback, structured logging with secret scrubbing, health checks, and production error masking using Node's native test runner (`node --test`).
 
 ### Step 4: Launch the Backend
 ```bash

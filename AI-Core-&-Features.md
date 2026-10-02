@@ -26,6 +26,7 @@ This allows FitBot to answer questions like *"What should I have for dinner?"* w
 - **One-Click Conversation Export**: Download the complete coaching conversation and tailored fitness plans directly to your device as a formatted `.md` Markdown document.
 - **Synthesized Audio Completion Cue**: Gentle dual-tone Web Audio API chime alerts the user when FitBot finishes responding, complete with a quick header mute/unmute toggle.
 - **Ultra-Smooth 60fps Experience**: Message history items and token stream animations are strictly memoized (`React.memo`) to eliminate re-render stagger on past conversation turns.
+- **Persistent Mobile Navigation & 100dvh Docking**: The bottom navigation bar (`BottomNav`) remains active and persistent during chat sessions, paired with dynamic `100dvh` viewport management and an uncluttered prompt input bar.
 
 ### 🛡️ AI Resilience, Guardrails & Token Protection
 To prevent quota exhaustion, provider downtime, or runaway LLM token bills, the `/api/ai-assistant/chat` pipeline incorporates multiple protective layers:

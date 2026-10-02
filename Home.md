@@ -48,16 +48,17 @@ graph TD
 
 - **🧠 Multimodal AI Vision & NLP**: Upload a meal photo to calculate calories and macronutrients instantly via OpenRouter vision models, or describe meals in natural language.
 - **💬 FitBot Context-Aware Coach**: A personalized conversational coach referencing your daily calorie targets and workout metrics, fortified with exponential retries, automatic model fallback (`OPENROUTER_FALLBACK_MODEL`), in-memory query caching, sliding-window truncation, and Activity Planner JSON repair.
-- **🔐 Unified Dual Sign-In Architecture (Google OAuth + Password)**: Sign in with Google, email + password, or both on a single unified account with automatic linking and security audit alerts.
+- **🔐 Unified Dual Sign-In Architecture (Google OAuth + Password)**: Sign in with Google, email + password, or both on a single unified account with automatic 6-case linking, security audit alerts, and single-execution `useRef` OAuth callback resilience with URL fragment scrubbing and explicit error handling.
 - **🛡️ Brevo HTTPS Transactional Email with 5-Layer Resilience (F1–F5)**: Pure HTTPS Port 443 delivery with double-click interceptor, 60s active token debouncing, timeout disconnect safety, atomic Redis rate limiting, and end-to-end request tracing.
-- **👤 Profile Customization & Username Management**: Live editing of username directly in the Profile page with case-insensitive collision prevention and instant sync.
+- **✉️ Signup & Profile Email Verification**: 24-hour cryptographic verification tokens, anti-enumeration endpoints, 60-second rate-limited resend debouncing with live countdown timers, unverified account warning alerts, and mobile-responsive status chips (`Verified` / `Pending Verification`).
+- **👤 Profile Customization & Sign-In Methods**: Live editing of username with case-insensitive collision prevention, plus a symmetric mobile-responsive Sign-in Methods layout (Google Account link status + Password credentials + Email Verification).
 - **📅 Interactive Calendar Heatmap**: Contribution-style 90-day activity and nutrition heatmaps with 4-level color intensity scaling, streak tracking, and interactive date selection across Food Log and Activity Log.
 - **🛡️ Hardened Security & Multi-Tier Rate Limiting**: Dual-tier rate limiting (IP-based and per-user `aiUserLimiter` keyed on `req.user.id`), fragment-based Google OAuth token exchange (`#access_token=`), and generic anti-enumeration password reset flows.
 - **📋 Structured Logging & Observability**: Production JSON logger with secret scrubbing, `X-Request-Id` correlation tracing across all requests, Prometheus `/metrics` endpoint, and dedicated `GET /api/health` uptime and MongoDB connection monitoring.
 - **📊 Responsive Health Analytics**: Dynamic goal rings (Calories In, Calories Out, Active Minutes), activity streak tracker with confetti rewards, and interactive water intake log with quick-add volume presets.
-- **📱 Mobile-First Architecture**: Features a native-like fixed bottom navigation dock, `viewport-fit=cover` safe-area padding for modern smartphone notches, and full-height `100dvh` mobile chat viewports.
+- **📱 Mobile-First Architecture**: Features a native-like fixed bottom navigation dock persisting cleanly across all views including FitBot AI Coach, dynamic `100dvh` viewport height, safe-area insets (`viewport-fit=cover`), and responsive card layouts.
 - **🏋️ Workout Studio & Punjabi Playlists**: In-app embedded YouTube workout video player coupled with curated high-energy Punjabi gym pump mixes (Diljit Dosanjh, AP Dhillon, Sidhu Moosewala, Karan Aujla, Shubh).
 - **🌤️ Outdoor Training Safety**: Live Open-Meteo weather forecasts and real-time Air Quality Index (AQI) tracking for outdoor workouts.
 - **📦 Modular Package Ecosystem**: 7 standalone, decoupled npm libraries published under `@jashan-randhawa/*` on GitHub Packages.
-- **🧪 Automated Testing & CI/CD**: 134 unit and integration tests across 35 test suites running on Node's native test runner (`node --test`), backed by a dual-job GitHub Actions CI pipeline testing client builds and server syntax.
+- **🧪 Automated Testing & CI/CD**: 139 unit and integration tests across 37 test suites running on Node's native test runner (`node --test`), backed by a dual-job GitHub Actions CI pipeline testing client builds and server syntax.
 

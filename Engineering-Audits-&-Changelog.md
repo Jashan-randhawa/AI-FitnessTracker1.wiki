@@ -15,6 +15,12 @@ This page documents the foundational engineering assessments, root-cause analyse
 
 ## 1. Release Changelog
 
+### Version 2.4.1 (2026-10-02) — OAuth Callback Resilience, Mobile Chat Navigation & Profile Verification UI
+- **🛡️ Google OAuth Callback Single-Execution Guard**: Frontend `GoogleCallback` utilizes a single-execution `useRef` lifecycle guard to eliminate duplicate OAuth code exchange triggers, timing-safe fragment scrubbing before React state changes, explicit URL parameter error code mapping (`access_denied`, `google_state_invalid`, `oauth_failed`), and an interactive fallback retry screen.
+- **📱 Persistent Mobile Bottom Navigation & 100dvh Viewport**: Bottom navigation bar remains anchored during FitBot AI Coach usage with smooth flex layout, dynamic `100dvh` container height, safe-area inset protection, and blank prompt input placeholder.
+- **✉️ Mobile Email Verification Layout & Symmetrical Sign-In Methods**: Responsive mobile cards for authentication methods and email verification status chips (`Verified` / `Pending Verification`), 60s cooldown debouncing with live countdown timer, and unverified account alert banner.
+- **🧪 139 Unit & Integration Tests Passing**: 139/139 unit tests passing across 37 test suites with zero failures.
+
 ### Version 2.4.0 (2026-10-01) — Email Delivery Resilience (F1–F5) & Profile Customization
 - **🛡️ 5-Layer Password Reset Resilience (F1–F5)**:
   - **F1 (Double-Click Interceptor)**: Synchronous `useRef` guard blocks rapid double-clicks on submit/resend before React state re-renders.
