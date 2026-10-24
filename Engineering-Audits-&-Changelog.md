@@ -5,7 +5,7 @@ This page documents the foundational engineering assessments, root-cause analyse
 ---
 
 ## 🧭 Navigation
-- [1. Release Changelog (v1.0.0 → v2.1.0)](#1-release-changelog)
+- [1. Release Changelog (v1.0.0 → v2.6.0)](#1-release-changelog)
 - [2. Report 1: CI Failure Root Cause Analysis & Verified Fix](#2-report-1-ci-failure-root-cause-analysis--verified-fix)
 - [3. Report 2: Maintenance Plan Verification & Security Audit](#3-report-2-maintenance-plan-verification--security-audit)
 - [4. Report 3: FitBot AI Assistant Review, Logging & Maintenance Plan](#4-report-3-fitbot-ai-assistant-review-logging--maintenance-plan)
@@ -15,21 +15,46 @@ This page documents the foundational engineering assessments, root-cause analyse
 
 ## 1. Release Changelog
 
+### Version 2.6.0 (2026-10-24) — Dashboard Performance Overhaul, Midnight Rollover, Macro Goals & Modern Planners
+- **⚡ $O(N)$ Single-Pass Daily Totals Engine (`dailyTotals.ts`)**: Built-in Map-based daily aggregation engine executing in linear time over food, activity, and water logs, deriving today's metrics, activity streak milestones, and 7-day weekly aggregates without repetitive quadratic array scans.
+- **🌙 Dynamic Midnight Rollover (`useToday` Hook)**: Self-arming local midnight timer (`setTimeout`) paired with tab `visibilitychange` detection; automatically recalculates streak counts, daily totals, water intake, and weekly chart windows across midnight or after waking from sleep without requiring a page refresh.
+- **📈 Weekly Insights Strip & Goal Reference Lines**: 4 summary tiles (Avg Calories In, Avg Calories Burned, Days on Target `x/7`, Avg Protein) with zero-log safeguards, week-over-week trend comparisons (▲/▼ % guarded with a $\ge 3$ logged days condition), Recharts `ReferenceLine` goals on calorie and macro chart tabs, and dynamic rose (`#f43f5e`) exceed alert cells.
+- **🥩 Full-Stack Macro & Hydration Target Customization**:
+  - Backend: Added `dailyproteingoal`, `dailycarbsgoal`, `dailyfatgoal`, and `dailywatergoal` to User schema and allowlist with `min: 0` validation.
+  - Client & Types: Added targets to `User` interface, created `deriveGoals(user)` fallback helper (30% protein, 40% carbs, 30% fat from calories, 2500 ml water), and added target inputs to Profile page and PDF reports.
+  - Dashboard: Replaced macro tiles with progress bars (`"x / goal g"` format) and customizable hydration goals.
+- **🥗 Redesigned Glassmorphism Planners**:
+  - Meal Planner & Activity Planner overhauled with glassmorphism cards, glowing accents, and dark mode responsiveness.
+  - **Single-Day ("Today / 1-Day") Mode**: Plan for 1 day or multi-day schedules (3, 5, 7 days).
+  - **Smart Presets**: Goal presets (Weight Loss, Muscle Gain, Keto, HIIT, Strength, Home Workouts).
+  - **1-Click "Log to Tracker"**: Seamlessly logs meals to Food Log (`/api/foodlogs`) and workouts to Activity Log (`/api/activitylogs`) with validated payload normalization.
+- **🛡️ FitBot AI Safety & Zod Contracts (Phases 1–6)**:
+  - Zod 4.x schema validation for structured meal and workout plan JSON payloads.
+  - Clinical safety safe-harbor boundaries refusing dangerous diets, acute pain stoppage instructions, and non-prescriptive medical disclaimers.
+  - User-controlled conversational memory and privacy management (`/api/ai-assistant/memory`).
+  - Bounded 5-minute LRU query caching and per-user concurrency limiting (`MAX_USER_CONCURRENT_AI_REQUESTS`).
+  - Client-side generation cancellation with `AbortController` and idempotent persistence.
+- **🧪 241 Unit Tests Passing**: 241 unit tests across 64 test suites (100% pass rate, 0 failures) on Node's native test runner (`node --test`).
+
+### Version 2.5.0 (2026-10-18) — Workout Studio Audit, Persistent Plans API & Live Tracker
+- **🏋️ Three-Tab Workout Studio**: Segmented tab control for **Videos**, **Today's Plan**, and **Music**.
+- **💾 Persistent Workout Plans API (`/api/workout-plans`)**: Auto-loads active plan on mount, supports switching active plans, and auto-saves AI-generated routines.
+- **⏱️ Live Workout Tracker Modal**: BottomSheet modal with drag-to-dismiss, weight/rep steppers (44px min tap targets), wall-clock accurate rest timer with haptic vibration, draft auto-save to `localStorage`, and "Finish & Log Session" button.
+- **🚀 YouTube Proxy 24-Hour Caching**: Redis-backed 24-hour TTL caching with in-memory Map fallback.
+
 ### Version 2.4.1 (2026-10-02) — OAuth Callback Resilience, Mobile Chat Navigation & Profile Verification UI
 - **🛡️ Google OAuth Callback Single-Execution Guard**: Frontend `GoogleCallback` utilizes a single-execution `useRef` lifecycle guard to eliminate duplicate OAuth code exchange triggers, timing-safe fragment scrubbing before React state changes, explicit URL parameter error code mapping (`access_denied`, `google_state_invalid`, `oauth_failed`), and an interactive fallback retry screen.
 - **📱 Persistent Mobile Bottom Navigation & 100dvh Viewport**: Bottom navigation bar remains anchored during FitBot AI Coach usage with smooth flex layout, dynamic `100dvh` container height, safe-area inset protection, and blank prompt input placeholder.
 - **✉️ Mobile Email Verification Layout & Symmetrical Sign-In Methods**: Responsive mobile cards for authentication methods and email verification status chips (`Verified` / `Pending Verification`), 60s cooldown debouncing with live countdown timer, and unverified account alert banner.
-- **🧪 139 Unit & Integration Tests Passing**: 139/139 unit tests passing across 37 test suites with zero failures.
 
 ### Version 2.4.0 (2026-10-01) — Email Delivery Resilience (F1–F5) & Profile Customization
 - **🛡️ 5-Layer Password Reset Resilience (F1–F5)**:
   - **F1 (Double-Click Interceptor)**: Synchronous `useRef` guard blocks rapid double-clicks on submit/resend before React state re-renders.
-  - **F2 (60s Token Debounce)**: Suppresses duplicate reset token generation and Brevo email dispatches if an active token was issued within 60 seconds, preserving the active link and avoiding inbox clutter.
+  - **F2 (60s Token Debounce)**: Suppresses duplicate reset token generation and Brevo email dispatches if an active token was issued within 60 seconds.
   - **F3 (Retry Hardening)**: Halts retry loops immediately on request timeouts to eliminate duplicate email dispatches after remote acceptance.
   - **F4 (Distributed Rate Limiting)**: Atomic Redis rate limiting with automatic in-memory fallback.
   - **F5 (Request Tracing)**: End-to-end `requestId` propagation across controllers, background dispatch, and security audit logs.
-- **👤 Profile Username Customization**: Live username editing in Profile with length validation (3–30 characters), case-insensitive MongoDB collision checks returning `409 Conflict`, and zero-reload state synchronization.
-- **🧪 134 Unit & Integration Tests Passing**: 134/134 tests passing across 35 test suites with zero failures.
+- **👤 Profile Username Customization**: Live username editing in Profile with length validation (3–30 characters), case-insensitive collision checks returning `409 Conflict`, and zero-reload state synchronization.
 
 ### Version 2.3.0 (2026-10-01) — Unified Dual Sign-In Architecture (Google OAuth + Password)
 - **One Account, Two Sign-In Methods**: Enables linking Google OAuth and standard password credentials to a single shared MongoDB record.
@@ -39,30 +64,14 @@ This page documents the foundational engineering assessments, root-cause analyse
 - **Signup Email Verification Flow**: Built-in 24-hour verification tokens with dedicated confirmation screens.
 
 ### Version 2.1.0 (2026-09-28) — Modular Packages & Resilient AI Architecture
-- **📦 Modular Packages Ecosystem**: Published 7 decoupled, production-grade npm packages to **GitHub Packages** under `@jashan-randhawa/*`:
-  - `@jashan-randhawa/openrouter-resilient-client`
-  - `@jashan-randhawa/express-ai-guard`
-  - `@jashan-randhawa/react-calendar-heatmap-streaks`
-  - `@jashan-randhawa/react-workout-tracker`
-  - `@jashan-randhawa/react-motion-presets`
-  - `@jashan-randhawa/fitness-utils`
-  - `@jashan-randhawa/ai-nutrition-estimator`
+- **📦 Modular Packages Ecosystem**: Published 7 decoupled, production-grade npm packages to **GitHub Packages** under `@jashan-randhawa/*`.
 - **🧠 FitBot Voice & UX Upgrades**: Integrated Speech-to-Text (STT) voice input and Web Speech API Text-to-Speech (TTS) read-aloud playback, instant `AbortController` generation stopping, native Markdown tables, collapsible plan cards, and audio completion chimes.
 - **🛡️ Backend Reliability**: `OPENROUTER_FALLBACK_MODEL` failover to Gemini 2.0 Flash, dual-tier rate limiting (30 req/min IP + 20 req/min user-keyed), production error masking (`MongoServerError`), `X-Request-Id` UUID correlation tracing, and automated secret scrubbing.
-- **🧪 91 Passing Unit Tests**: 35 server tests (`node --test`) + 56 package tests (Vitest).
 
 ### Version 2.0.1 (2026-09-27) — Critical Security & Dependency Audit
-- **Critical CVE Patch**: Bumped `jspdf` to `^4.2.1` in client, pulling patched `dompurify@3.4.16` and resolving confirmed critical XSS advisory in the dependency tree.
-- **Multer Upgrade**: Bumped `multer` from `1.4.x` to `2.4.0` resolving disclosed denial-of-service (DoS) advisories.
+- **Critical CVE Patch**: Bumped `jspdf` to `^4.2.1` in client, pulling patched `dompurify@3.4.16` and resolving denial-of-service/XSS vulnerabilities.
+- **Multer Upgrade**: Bumped `multer` from `1.4.x` to `2.4.0` resolving denial-of-service (DoS) advisories.
 - **Rate Limiting Hardening**: Installed `express-rate-limit@8.7.0` across auth routes (`5 req/15m`), password reset (`3 req/15m`), AI endpoints (`30 req/m`), and YouTube search proxy (`30 req/m`).
-- **OAuth Token Security**: Replaced query-string token transfer with secure URL fragment (`#access_token=`) and POST body exchange.
-- **Anti-Enumeration Password Recovery**: Unified responses across non-existent accounts, third-party OAuth providers, and upstream email errors.
-
-### Version 2.0.0 (2026-09-12) — Mobile Redesign & Architecture Upgrade
-- Fixed bottom navigation bar with active micro-animations.
-- Safe-area notch padding (`viewport-fit=cover` and dynamic `.safe-area-pb` classes).
-- Full-height `100dvh` mobile chat viewports.
-- Frontend upgrades: React 19.2, TypeScript 5.9, Vite 7, and Tailwind CSS v4.
 
 ---
 
@@ -80,7 +89,7 @@ Updated the test script in `server/package.json` to a single-level wildcard expa
 ```json
 "test": "node --test test/*.test.js"
 ```
-Result: 17/17 tests passing cleanly across all Node LTS releases.
+Result: All tests passing cleanly across all Node LTS releases.
 
 ---
 

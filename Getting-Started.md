@@ -55,6 +55,9 @@ OPENROUTER_MODEL=openai/gpt-4o-mini
 OPENROUTER_FALLBACK_MODEL=google/gemini-2.0-flash-001
 LOG_LEVEL=info
 
+# Optional Distributed Rate Limiting & Video Caching
+REDIS_URL=redis://default:password@localhost:6379
+
 # External Media & News APIs (Optional)
 NEWS_API_KEY=your_newsapi_key
 RAPIDAPI_KEY=your_rapidapi_key
@@ -71,7 +74,7 @@ EMAIL_FROM="FitTrack AI <no-reply@fittrack.app>"
 ```bash
 npm test
 ```
-> Executes the **139-test suite across 37 suites** covering authentication & JWT, dual sign-in matrix & password policies, signup email verification, Brevo transactional email resilience (F1–F5), calorie/food estimation, AI prompt guardrails & fallback, structured logging with secret scrubbing, health checks, and production error masking using Node's native test runner (`node --test`).
+> Executes the **241 unit tests across 64 suites** covering user macro and water targets, Zod schema validation for AI meal/workout plans, FitBot retry and cancellation handling, context memory and privacy controls, release gates with clinical safety stops, authentication & JWT, dual sign-in matrix & password policies, signup email verification, Brevo transactional email resilience (F1–F5), calorie/food estimation, structured logging with secret scrubbing, health checks, and production error masking using Node's native test runner (`node --test`).
 
 ### Step 4: Launch the Backend
 ```bash
@@ -98,20 +101,25 @@ VITE_API_URL=http://localhost:1337
 ```
 *(Note: Legacy `VITE_STRAPI_API_URL` is also supported for backward compatibility).*
 
-### Step 3: Launch Vite Development Server
+### Step 3: Launch the Frontend
 ```bash
 npm run dev
 ```
-
-Open your browser and navigate to:
-👉 **`http://localhost:5173`**
+The development server will launch at `http://localhost:5173`. Open your browser to explore the dashboard, FitBot AI coach, planners, and workout studio.
 
 ---
 
-## 🧪 Quick Test Flow
+## 🧪 4. Running Lint & Builds
 
-1. Click **Sign Up** to create an account or use the quick login.
-2. Complete the onboarding questionnaire (Age, Height, Weight, Activity Level, Target Goal).
-3. Check your **Dashboard** to see your dynamic goal rings, hydration meter, and streak milestones!
-4. Navigate to **Food Log** or **Activity Log** to view the interactive **90-Day Calendar Heatmap**, and test **AI Food Snap** or natural language meal estimation.
-5. Open **AI Assistant** to chat with FitBot about your training goals.
+Verify frontend type checks and production builds:
+```bash
+cd client
+npm run lint
+npm run build
+```
+Verify backend syntax and security scan:
+```bash
+cd server
+node -c server.js
+npm test
+```

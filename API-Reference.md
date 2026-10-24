@@ -77,9 +77,9 @@ Authorization: Bearer <JWT_TOKEN>
 ### Fetch Authenticated User
 - **Endpoint**: `GET /api/users/me`
 - **Access**: Private (Bearer JWT)
-- **Response (`200 OK`)**: Current user profile with height, weight, daily goals, and onboarding answers.
+- **Response (`200 OK`)**: Current user profile with height, weight, daily goals, macro targets, and onboarding answers.
 
-### Update Profile & Username
+### Update Profile, Username & Macro Targets
 - **Endpoint**: `PUT /api/users/:id` or `PUT /api/users/me`
 - **Access**: Private (Bearer JWT)
 - **Body**:
@@ -91,10 +91,20 @@ Authorization: Bearer <JWT_TOKEN>
   "weight": 78,
   "goal": "maintain",
   "dailycaloriesintake": 2200,
-  "dailycaloriesburned": 600
+  "dailycaloriesburned": 600,
+  "dailyproteingoal": 165,
+  "dailycarbsgoal": 220,
+  "dailyfatgoal": 73,
+  "dailywatergoal": 2800
 }
 ```
-- **Validation**: Username is validated for 3–30 characters and uniqueness. Returns `409 Conflict` if taken.
+- **Field Constraints**:
+  - `username`: 3–30 characters, case-insensitive collision check (`409 Conflict` if taken).
+  - `dailyproteingoal`: Target protein intake in grams (`min: 0`).
+  - `dailycarbsgoal`: Target carbs intake in grams (`min: 0`).
+  - `dailyfatgoal`: Target fat intake in grams (`min: 0`).
+  - `dailywatergoal`: Daily hydration target in milliliters (`min: 0`).
+  - *Note*: If macro goals are omitted or blank, defaults are derived automatically via `deriveGoals` (30% protein, 40% carbs, 30% fat from calorie intake, 2500 ml water).
 
 ---
 
@@ -115,7 +125,7 @@ Authorization: Bearer <JWT_TOKEN>
   "carbs": 48,
   "fat": 6,
   "mealType": "Lunch",
-  "date": "2026-09-14"
+  "date": "2026-10-24"
 }
 ```
 
@@ -126,22 +136,56 @@ Authorization: Bearer <JWT_TOKEN>
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | `GET` | `/api/activitylogs?date=YYYY-MM-DD` | Retrieve all workouts for date | Private |
-| `POST` | `/api/activitylogs` | Log workout with duration and calories burned | Private |
+| `POST` | `/api/activitylogs` | Log workout with duration, intensity, structured exercises, and sets | Private |
 | `DELETE` | `/api/activitylogs/:id` | Remove an activity entry | Private |
+
+#### Create Activity Log Body (Enriched Planner / Tracker Schema)
+```json
+{
+  "name": "Push Day Hypertrophy",
+  "duration": 55,
+  "caloriesBurned": 380,
+  "type": "weight training",
+  "intensity": "high",
+  "source": "planner",
+  "date": "2026-10-24",
+  "exercises": [
+    {
+      "name": "Barbell Bench Press",
+      "sets": [
+        { "setNumber": 1, "weight": 70, "reps": 10, "completed": true },
+        { "setNumber": 2, "weight": 75, "reps": 8, "completed": true }
+      ]
+    }
+  ]
+}
+```
 
 ---
 
-## 💧 4. Water Intake Logging (`/api/waterlogs`)
+## 🏋️ 4. Workout Plans (`/api/workout-plans`)
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/workout-plans` | List all saved workout plans for authenticated user | Private |
+| `GET` | `/api/workout-plans/active` | Fetch user's currently active workout plan | Private |
+| `POST` | `/api/workout-plans` | Save a new plan (auto-deactivates previous active plan) | Private |
+| `PUT` | `/api/workout-plans/:id/activate` | Set specific saved plan as active | Private |
+| `DELETE` | `/api/workout-plans/:id` | Delete a saved workout plan | Private |
+
+---
+
+## 💧 5. Water Intake Logging (`/api/waterlogs`)
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | `GET` | `/api/waterlogs?date=YYYY-MM-DD` | Fetch total water volume consumed for date | Private |
-| `POST` | `/api/waterlogs` | Log water intake (`{ "amount": 250, "date": "2026-09-14" }`) | Private |
+| `POST` | `/api/waterlogs` | Log water intake (`{ "amount": 250, "date": "2026-10-24" }`) | Private |
 | `DELETE` | `/api/waterlogs/:id` | Delete water entry | Private |
 
 ---
 
-## 🤖 5. Generative AI Endpoints
+## 🤖 6. Generative AI Endpoints
 
 ### Chat with FitBot Coach
 - **Endpoint**: `POST /api/ai-assistant/chat`
@@ -149,6 +193,9 @@ Authorization: Bearer <JWT_TOKEN>
 - **Rate Limit**:
   - `aiLimiter`: 30 requests / 1 minute (per IP)
   - `aiUserLimiter`: 20 requests / 1 minute (per user account post-JWT)
+- **Concurrency & Cache Controls**:
+  - `MAX_USER_CONCURRENT_AI_REQUESTS`: Throttles parallel requests per user account.
+  - `skipCache` / `regenerate`: Bypasses 5-minute bounded LRU cache when fresh output is requested.
 - **Payload Constraints & Truncation**:
   - `messages`: Array of max 50 items (older items gracefully truncated if exceeded).
   - `message.content`: Max 8,000 characters per message.
@@ -157,8 +204,8 @@ Authorization: Bearer <JWT_TOKEN>
 - **Resilience Features**:
   - 1–2 exponential retries on network hiccups, timeouts, and 429/5xx status codes.
   - Automatic fallback model failover (`OPENROUTER_FALLBACK_MODEL`).
-  - Structured JSON validation and repair retry for Activity Planner.
-  - 5-minute in-memory query cache for identical prompt hashes.
+  - Structured Zod JSON validation and repair retry for plan generation.
+  - 5-minute in-memory bounded LRU query cache for identical prompt hashes.
   - Graceful `503 Service Unavailable` on upstream provider outages.
 - **Body**:
 ```json
@@ -184,10 +231,18 @@ Authorization: Bearer <JWT_TOKEN>
 }
 ```
 
+### AI Memory & Privacy Management
+- **Endpoint**: `GET /api/ai-assistant/memory`
+  - **Access**: Private (Bearer JWT)
+  - **Description**: Returns remembered context and preferences for the authenticated user.
+- **Endpoint**: `DELETE /api/ai-assistant/memory`
+  - **Access**: Private (Bearer JWT)
+  - **Description**: Purges active memory and contextual session history.
+
 ### AI Food Snap (Vision Analysis)
 - **Endpoint**: `POST /api/image-analysis`
 - **Access**: Private (Bearer JWT)
-- **Rate Limit**: 20 requests / 1 minute
+- **Rate Limit**: 30 requests / 1 minute
 - **Content-Type**: `multipart/form-data`
 - **Form Field**: `image` (Binary file upload)
 - **Response (`200 OK`)**:
@@ -206,25 +261,26 @@ Authorization: Bearer <JWT_TOKEN>
 ### Natural Language Nutrition Estimator
 - **Endpoint**: `POST /api/food-estimate`
 - **Access**: Private (Bearer JWT)
-- **Rate Limit**: 20 requests / 1 minute
+- **Rate Limit**: 30 requests / 1 minute
 - **Body**: `{ "description": "1 bowl oatmeal with almond milk and banana" }`
 - **Response (`200 OK`)**: `{ "calories": 290, "protein": 7, "carbs": 52, "fat": 5 }`
 
 ### Calorie Burn Estimator
 - **Endpoint**: `POST /api/calorie-estimate`
 - **Access**: Private (Bearer JWT)
-- **Rate Limit**: 20 requests / 1 minute
+- **Rate Limit**: 30 requests / 1 minute
 - **Body**: `{ "activity": "Swimming freestyle", "duration": 45 }`
 - **Response (`200 OK`)**: `{ "caloriesBurned": 380 }`
 
 ---
 
-## 🎥 6. Media & Workout Video Search
+## 🎥 7. Media & Workout Video Search
 
 ### Workout Video Query (RapidAPI Proxy)
 - **Endpoint**: `GET /api/youtube/search?q=full+body+hiit`
 - **Access**: Private (Bearer JWT)
 - **Rate Limit**: 30 requests / 1 minute
+- **Caching**: 24-hour server-side TTL caching (Redis / in-memory Map) returning `X-Cache: HIT/MISS` headers.
 - **Response (`200 OK`)**:
 ```json
 {
@@ -242,7 +298,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
-## 🩺 7. System Health & Observability
+## 🩺 8. System Health & Observability
 
 ### Uptime & Database Health Check
 - **Endpoint**: `GET /api/health`
@@ -252,7 +308,7 @@ Authorization: Bearer <JWT_TOKEN>
 {
   "status": "ok",
   "uptime": 1420,
-  "timestamp": "2026-09-27T12:00:00.000Z",
+  "timestamp": "2026-10-24T12:00:00.000Z",
   "database": "connected"
 }
 ```
