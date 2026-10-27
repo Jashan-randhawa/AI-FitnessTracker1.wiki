@@ -7,12 +7,12 @@ FitTrack AI is engineered as a decoupled modern web application with a high-perf
 ## 💻 Full Stack Overview
 
 ### Frontend Architecture (`client/`)
-- **Core Library**: React 19.2
+- **Core Library**: React 19.3
 - **Language**: TypeScript ~5.9
-- **Build Engine**: Vite 7.x
+- **Build Engine**: Vite 8.x
 - **Design System**: Tailwind CSS v4 (using modernized `@theme` syntax and glassmorphism styling)
 - **Routing**: React Router v7 (`react-router-dom` 7.18+)
-- **Motion & Micro-interactions**: Framer Motion 12.x
+- **Motion & Micro-interactions**: Framer Motion 14.x
 - **Data Visualization**: Recharts 3.x (Goal rings, calorie balance charts, macro breakdowns, dynamic `ReferenceLine` goals, and rose exceed cells)
 - **High-Performance Analytics**: `dailyTotals.ts` $O(N)$ single-pass aggregation engine and `useToday` midnight rollover hook
 - **Heatmap Visualization**: Custom SVG/Tailwind `CalendarHeatmap` (90-day activity & nutrition visual grid)
@@ -23,17 +23,17 @@ FitTrack AI is engineered as a decoupled modern web application with a high-perf
 
 ### Backend Architecture (`server/`)
 - **Runtime**: Node.js `>=20.0.0`
-- **Application Framework**: Express.js 4.19
-- **Database & ODM**: MongoDB with Mongoose 8.x
+- **Application Framework**: Express.js 5.x
+- **Database & ODM**: MongoDB with Mongoose 9.x
 - **Contract & Plan Validation**: Zod 4.x (structured meal & workout plan schemas)
-- **Authentication**: Stateless JSON Web Tokens (JWT) signed with HS256 + bcryptjs password hashing
+- **Authentication & RBAC**: Stateless JSON Web Tokens (JWT) signed with HS256 + bcryptjs password hashing + `requireAdmin` role guard
 - **Rate Limiting**: Multi-tier IP rate limiting plus per-user AI rate limiting (`aiUserLimiter` keyed on `req.user.id`) via `express-rate-limit`
 - **AI Resilience & Fallback**: Exponential backoff retry (1–2 attempts), automated fallback model failover (`OPENROUTER_FALLBACK_MODEL`), in-memory bounded LRU query cache (5-minute TTL), per-user concurrency throttling (`MAX_USER_CONCURRENT_AI_REQUESTS`), and structured JSON repair
 - **File Ingestion**: Multer 2.4.x (in-memory buffer handling for vision image uploads)
 - **Structured Logging & Tracing**: Structured JSON Logger (`LOG_LEVEL`), secret scrubber (passwords, tokens, API keys), request ID correlation middleware (`X-Request-Id`), and HTTP access logging
 - **Health & Monitoring**: Production health check endpoint (`GET /api/health`) reporting live MongoDB connection state, uptime, and timestamp
 - **Security Middleware**: Helmet (HTTP security headers), CORS whitelist, environment-gated error handlers, production database error masking
-- **Testing**: Built-in Node.js test runner (`node --test test/*.test.js`) with **241 passing unit tests** across 64 suites (100% pass rate, 0 failures)
+- **Testing**: Built-in Node.js test runner (`node --test test/*.test.js`) with **635 passing unit tests** across 176 suites (100% pass rate, 0 failures)
 
 ### External Cloud & AI Services
 - **OpenRouter AI**: Multi-model gateway for GPT-4o / Claude 3.5 / Gemini vision and LLMs for food recognition, conversational coaching, and structured plans.

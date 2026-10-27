@@ -2,7 +2,7 @@
 
 Welcome to the official developer documentation and technical wiki for **FitTrack AI** (Repository: [Jashan-randhawa/AI-FitnessTracker1](https://github.com/Jashan-randhawa/AI-FitnessTracker1) • Live Demo: [ai-fitness-tracker1.vercel.app](https://ai-fitness-tracker1.vercel.app)).
 
-FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operating system powered by **React 19.2**, **TypeScript 5.9**, **Tailwind CSS v4**, **Node.js (>=20.0.0)**, **Express 4.19**, **MongoDB Atlas**, and **OpenRouter Generative AI**.
+FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operating system powered by **React 19.3**, **TypeScript 5.9**, **Tailwind CSS v4**, **Vite 8.x**, **Node.js (>=20.0.0)**, **Express 5.x**, **MongoDB Atlas (Mongoose 9.x)**, **Google Gemini**, and **OpenRouter Generative AI**.
 
 ---
 
@@ -26,8 +26,8 @@ FitTrack AI is a full-stack, intelligent health, nutrition, and fitness operatin
 
 ```mermaid
 graph TD
-    Client["Client (React 19.2 + TypeScript + Tailwind v4 + Vite 7)"]
-    Server["Server (Node.js >=20 + Express 4.19 + Rate Limiter)"]
+    Client["Client (React 19.3 + TypeScript + Tailwind v4 + Vite 8)"]
+    Server["Server (Node.js >=20 + Express 5.x + Rate Limiter)"]
     DB[("Database (MongoDB Atlas)")]
     Redis[("Redis (24h Cache & Atomic Rate Limiter)")]
     OpenRouter["OpenRouter AI (LLM / Multimodal Vision)"]
@@ -66,4 +66,5 @@ graph TD
 - **📱 Mobile-First Architecture**: Features a native-like fixed bottom navigation dock persisting cleanly across all views including FitBot AI Coach, dynamic `100dvh` viewport height, safe-area insets (`viewport-fit=cover`), and responsive card layouts.
 - **🌤️ Outdoor Training Safety**: Live Open-Meteo weather forecasts and real-time Air Quality Index (AQI) tracking for outdoor workouts.
 - **📦 Modular Package Ecosystem**: 7 standalone, decoupled npm libraries published under `@jashan-randhawa/*` on GitHub Packages.
-- **🧪 Automated Testing & CI/CD**: **241 unit tests** across **64 suites** (100% passing) running on Node's native test runner (`node --test`), backed by a dual-job GitHub Actions CI pipeline testing client builds and server syntax.
+- **📝 Role-Based Blog Administration (`requireAdmin`)**: Protected article publishing, editing, and deletion requiring database-enforced `isAdmin: true` credentials and field whitelisting.
+- **🧪 Automated Testing & CI/CD**: **635 unit tests** across **176 suites** (100% passing) running on Node's native test runner (`node --test`), backed by a dual-job GitHub Actions CI pipeline testing client builds and server syntax.

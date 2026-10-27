@@ -49,10 +49,11 @@ MONGODB_URI=mongodb://127.0.0.1:27017/fittrack
 JWT_SECRET=super_secret_jwt_random_key_fittrack_2026
 JWT_EXPIRES_IN=30d
 
-# Artificial Intelligence (OpenRouter)
+# Artificial Intelligence (OpenRouter & Gemini)
 OPENROUTER_API_KEY=sk-or-v1-your_openrouter_api_key_here
 OPENROUTER_MODEL=openai/gpt-4o-mini
 OPENROUTER_FALLBACK_MODEL=google/gemini-2.0-flash-001
+GEMINI_API_KEY=your_gemini_api_key
 LOG_LEVEL=info
 
 # Optional Distributed Rate Limiting & Video Caching
@@ -74,13 +75,26 @@ EMAIL_FROM="FitTrack AI <no-reply@fittrack.app>"
 ```bash
 npm test
 ```
-> Executes the **241 unit tests across 64 suites** covering user macro and water targets, Zod schema validation for AI meal/workout plans, FitBot retry and cancellation handling, context memory and privacy controls, release gates with clinical safety stops, authentication & JWT, dual sign-in matrix & password policies, signup email verification, Brevo transactional email resilience (F1–F5), calorie/food estimation, structured logging with secret scrubbing, health checks, and production error masking using Node's native test runner (`node --test`).
+> Executes the **635 unit tests across 176 suites** covering role-based blog admin authorization, user macro and water targets, Zod schema validation for AI meal/workout plans, FitBot retry and cancellation handling, context memory and privacy controls, release gates with clinical safety stops, authentication & JWT, dual sign-in matrix & password policies, signup email verification, Brevo transactional email resilience (F1–F5), calorie/food estimation, structured logging with secret scrubbing, health checks, and production error masking using Node's native test runner (`node --test`).
 
 ### Step 4: Launch the Backend
 ```bash
 npm run dev
 ```
 The server boots at `http://localhost:1337` and automatically seeds initial fitness blog articles if the database collection is empty.
+
+### Step 5: Administrator Setup (Optional)
+Blog writes (publishing, editing, and deleting articles via `/api/blogs`) are protected by the `requireAdmin` middleware. To grant an account administrative permissions:
+1. Open MongoDB Atlas web UI or launch `mongosh`.
+2. Locate the user document in the `users` collection by lowercase email:
+   ```javascript
+   use fittrack
+   db.users.updateOne(
+     { email: "your-email@example.com" },
+     { $set: { isAdmin: true } }
+   )
+   ```
+3. Confirm `{ "matchedCount": 1, "modifiedCount": 1 }`. Admin permissions are evaluated per-request against the database.
 
 ---
 

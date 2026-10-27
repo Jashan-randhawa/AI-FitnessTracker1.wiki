@@ -298,7 +298,39 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
-## 🩺 8. System Health & Observability
+## 📝 8. Blog & Articles Management (`/api/blogs`)
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/blogs` | Retrieve paginated public articles | Public |
+| `GET` | `/api/blogs/:id` | Fetch full content of specific article | Public |
+| `POST` | `/api/blogs` | Create a new blog post | Admin Only (`isAdmin: true`) |
+| `PUT` | `/api/blogs/:id` | Update an existing blog post | Admin Only (`isAdmin: true`) |
+| `DELETE` | `/api/blogs/:id` | Remove a blog post | Admin Only (`isAdmin: true`) |
+
+#### Admin Authorization (`requireAdmin`)
+All write operations (`POST`, `PUT`, `DELETE`) require an authenticated user with `{ "isAdmin": true }` in the database. Non-admin users attempting to write receive `403 Forbidden` with `"Administrator access required."`.
+
+#### Setting Admin Access (MongoDB)
+Admin access cannot be granted via public API. It must be set directly on the user's document:
+
+**Via MongoDB Atlas:**
+1. Browse Collections → `fittrack` → `users`.
+2. Find document: `{ "email": "your-email@example.com" }`.
+3. Add field: `isAdmin: true` (Type: **Boolean**).
+
+**Via mongosh:**
+```javascript
+use fittrack
+db.users.updateOne(
+  { email: "your-email@example.com" },
+  { $set: { isAdmin: true } }
+)
+```
+
+---
+
+## 🩺 9. System Health & Observability
 
 ### Uptime & Database Health Check
 - **Endpoint**: `GET /api/health`
@@ -313,3 +345,15 @@ Authorization: Bearer <JWT_TOKEN>
 }
 ```
 - **X-Request-Id Correlation Header**: Returned on all responses (`X-Request-Id: 8b09a266-b698-4ec6-b48a-46ba1bef9bda`) for trace correlation across structured logs.
+
+### Prometheus Application Metrics
+- **Endpoints**: `GET /metrics` and `GET /api/metrics`
+- **Access**: Protected by `METRICS_TOKEN` (via `Authorization: Bearer <TOKEN>` or `?token=<TOKEN>`). Public in development if token is unset.
+- **Content-Type**: `text/plain; version=0.0.4; charset=utf-8`
+- **Sample Output**:
+```text
+# HELP password_reset_requests_total Counter of password reset requests by outcome
+# TYPE password_reset_requests_total counter
+password_reset_requests_total{outcome="sent"} 12
+password_reset_requests_total{outcome="locked"} 2
+```
