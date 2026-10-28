@@ -1,16 +1,18 @@
 # 🚀 Getting Started
 
-This guide walks you through setting up and running **FitTrack AI** locally on your development machine.
+This guide walks you through setting up, testing, and running **FitTrack AI** locally on your development machine.
 
 ---
 
 ## 📋 Prerequisites
 
 Ensure you have the following installed:
-- **Node.js**: `>= 20.0.0` (Recommended: `v20.x` or `v22.x`)
+- **Node.js**: `>= 20.0.0` (Recommended: **Node 22 LTS**)
 - **npm**: `>= 8.0.0`
 - **MongoDB**: Local MongoDB instance running at `mongodb://localhost:27017` or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
-- **OpenRouter API Key**: Free or paid key from [openrouter.ai](https://openrouter.ai) for AI coaching & vision nutrition analysis
+- **AI Keys**:
+  - [OpenRouter API Key](https://openrouter.ai) for contextual coaching, adaptive planning, and LLM text generation
+  - [Google Gemini API Key](https://aistudio.google.com) for Food Snap vision analysis and hands-free voice gym set logging
 
 ---
 
@@ -69,13 +71,19 @@ GOOGLE_CLIENT_SECRET=your_google_client_secret
 GOOGLE_CALLBACK_URL=http://localhost:1337/api/connect/google/callback
 BREVO_API_KEY=your_brevo_api_key
 EMAIL_FROM="FitTrack AI <no-reply@fittrack.app>"
+
+# Observability (Optional)
+METRICS_TOKEN=your_secret_metrics_token
 ```
 
-### Step 3: Run Unit Tests (Optional but Recommended)
+### Step 3: Run Server Tests & Smoke Verification
 ```bash
+# Run server test suite (635 tests across 176 suites)
 npm test
+
+# Run server smoke test (boots server and tests live endpoints)
+npm run test:smoke
 ```
-> Executes the **635 unit tests across 176 suites** covering role-based blog admin authorization, user macro and water targets, Zod schema validation for AI meal/workout plans, FitBot retry and cancellation handling, context memory and privacy controls, release gates with clinical safety stops, authentication & JWT, dual sign-in matrix & password policies, signup email verification, Brevo transactional email resilience (F1–F5), calorie/food estimation, structured logging with secret scrubbing, health checks, and production error masking using Node's native test runner (`node --test`).
 
 ### Step 4: Launch the Backend
 ```bash
@@ -115,7 +123,13 @@ VITE_API_URL=http://localhost:1337
 ```
 *(Note: Legacy `VITE_STRAPI_API_URL` is also supported for backward compatibility).*
 
-### Step 3: Launch the Frontend
+### Step 3: Run Client Tests
+```bash
+npm test
+```
+Executes the Vitest unit tests verifying offline synchronization queue behavior and live workout tracker modal interactions.
+
+### Step 4: Launch the Frontend
 ```bash
 npm run dev
 ```
@@ -123,7 +137,7 @@ The development server will launch at `http://localhost:5173`. Open your browser
 
 ---
 
-## 🧪 4. Running Lint & Builds
+## 🧪 4. Linting, Typecheck & Production Build
 
 Verify frontend type checks and production builds:
 ```bash

@@ -1,18 +1,19 @@
 # 🧠 AI Core & Features
 
-FitTrack AI embeds generative artificial intelligence into every facet of daily health management via **OpenRouter** multi-model endpoints, fortified with strict schema validation and clinical safety boundaries.
+FitTrack AI embeds generative artificial intelligence into every facet of daily health management via **OpenRouter** and **Google Gemini** multi-model endpoints, fortified with strict schema validation, offline contract evaluation, and clinical safety boundaries.
 
 ---
 
-## 🤖 1. FitBot Personal Coach (`/ai-assistant`)
+## 🤖 1. FitBot Personal Coach (`/api/ai-assistant/chat` & `/api/ai/chat`)
 
 FitBot is a context-aware conversational AI coach trained to act as an encouraging, knowledgeable certified fitness trainer and sports nutritionist.
 
-### 📐 Context Injection & Architecture
-FitBot does not treat each message in isolation. When you open a chat session, the server gathers:
-1. **User Profile Context**: Current weight, height, age, target goal (e.g. Hypertrophy, Fat Loss, Endurance), and daily calorie budget.
-2. **Daily Metrics Context**: Total calories consumed today, total calories burned, and net caloric deficit/surplus.
-3. **Conversation Memory**: Preserved chat history stored in MongoDB under the `Chat` model, with per-user scoping.
+### 📐 Server-Built Context Injection
+FitBot does not rely on untrusted client context. When a user requests advice or planner generation, the backend gathers:
+1. **User Profile Context**: Current weight, height, age, target goal (e.g. Hypertrophy, Fat Loss, Endurance), daily calorie budget, and custom macro targets.
+2. **Daily Metrics Context**: Calories consumed today, calories burned, net caloric balance, and water intake derived directly from database records via `fitnessContext.service.js`.
+3. **Validated Timezone & Weather Context**: Local day resolved via the validated `X-Timezone` header, with optional EPA-standard AQI weather observations.
+4. **Conversation Memory**: Preserved chat history stored in MongoDB under `Chat` documents, strictly scoped to `req.user.id`.
 
 This allows FitBot to answer questions like *"What should I have for dinner?"* with precision:
 > *"Looking at your log, you've consumed 1,450 kcal and 90g of protein out of your 2,000 kcal target. I recommend a dinner with ~40g of protein, like grilled chicken breast with roasted sweet potatoes and asparagus (approx. 450 kcal)."*
@@ -38,8 +39,8 @@ To protect user well-being, FitBot enforces strict clinical safety guardrails:
 
 ### 🔒 Transparent Context, Memory & Privacy Controls
 - **User Memory Scoping**: Chat memory queries strictly enforce authenticated user ownership (`req.user.id`), preventing cross-tenant leakage.
-- **Memory Controls (`/api/ai-assistant/memory`)**: Users can view remembered preferences or clear AI context and history at any time with immediate effect.
-- **Adversarial Injection Defense**: System prompts maintain rigid data-only fences around user inputs, mitigating jailbreak attempts and instruction overrides.
+- **Memory Controls (`/api/chathistories`)**: Users can view remembered preferences, inspect saved sessions, or clear AI context and history at any time with immediate effect.
+- **Adversarial Injection Defense**: System prompts maintain rigid data-only XML tags (`<user_context>`) around user inputs, mitigating jailbreak attempts and instruction overrides.
 
 ---
 
@@ -51,15 +52,14 @@ To protect user well-being, FitBot enforces strict clinical safety guardrails:
 
 ---
 
-### 🎙️ Hands-Free Voice & 60fps UX
+### 🎙️ Hands-Free Voice Experience & 60fps UX
 - **Voice Input (Speech-to-Text)**: Speak naturally into FitBot using the browser's Web Speech API (`SpeechRecognition`). Includes pulsing microphone animations and automatic transcription append.
 - **Voice Readout (Text-to-Speech)**: Tap the speaker icon to listen to advice aloud via `window.speechSynthesis`, with markdown stripped for clean vocal delivery.
 - **Rich Markdown Tables & Cards**: Multi-day workout splits and macro tables render into responsive Tailwind tables and collapsible plan cards.
 - **Inline Error Retry**: Inline cards provide one-click retry if network disconnects occur.
 - **One-Click Markdown Export**: Download complete coaching sessions and workout splits as formatted `.md` files.
 - **Audio Completion Cue**: Gentle dual-tone Web Audio API chime with a header mute toggle.
-- **Ultra-Smooth 60fps Experience**: Message history items are strictly memoized (`React.memo`) to eliminate re-render stagger on past conversation turns.
-- **Persistent Mobile Navigation**: The fixed bottom navigation dock remains accessible with a dynamic `100dvh` container height and uncluttered prompt input bar.
+- **React Compiler Compliance & 60fps Experience**: Message history items are strictly memoized to eliminate re-render stagger on past conversation turns.
 
 ---
 
@@ -68,50 +68,61 @@ To protect user well-being, FitBot enforces strict clinical safety guardrails:
 - **Dual-Tier Rate Limiting**:
   - **Per-IP Protection**: Capped at `30` req/min via `aiLimiter`.
   - **Per-User Protection**: Capped at `20` req/min keyed on `req.user.id` (`aiUserLimiter`) to prevent NAT exhaustion.
+  - **Token Bucket Protection**: `fitbotRateLimiter` enforces 30 messages/hour budget.
 - **Sliding-Window Message Truncation**: Bounded to the most recent `50` messages and `40,000` total characters without crashing ongoing sessions.
 - **Graceful Degradation**: Outages return an operational `503 Service Unavailable` with user-friendly advice.
 
 ---
 
-## 📸 2. AI Food Snap (Vision Analysis)
+## 🎙️ 2. Hands-Free Gemini Voice Gym Logger (`/api/workouts/parse-voice-set`)
+
+For in-gym logging where typing on mobile screens is cumbersome:
+- **Endpoint**: `POST /api/workouts/parse-voice-set`
+- **Audio & Speech Ingestion**: Accepts raw audio uploads (up to 10MB) or transcribed speech text.
+- **Multimodal AI Parser**: Uses `@google/generative-ai` to extract structured fields:
+  - Spoken exercise name (e.g., *"Barbell Bench Press"*)
+  - Weight and metric conversion (e.g., *"185 lbs"* ➔ `83.9 kg`)
+  - Repetitions completed (e.g., *"8 reps"*)
+  - Rating of Perceived Exertion (e.g., *"felt like an 8.5"*)
+- **Deterministic Regex Fallback**: If upstream Gemini endpoints are temporarily unreachable, an in-process deterministic parser takes over to extract sets without losing workout data.
+
+---
+
+## 📸 3. AI Food Snap (Vision Analysis)
 
 Upload or capture a photo of any meal directly from your camera or desktop:
-- **Endpoint**: `POST /api/image-analysis` (Rate-limited: 30 req/min)
+- **Endpoint**: `POST /api/image-analysis`
+- **Rate Limit**: 10 requests / 1 hour (`foodSnapRateLimiter`) + 30 requests / 1 minute
 - **Pipeline**:
-  1. The image is processed through Multer memory storage (`2.4.x`).
-  2. The buffer is converted to a base64 Data URI.
-  3. Dispatched to OpenRouter's vision models (`openai/gpt-4o-mini` or `google/gemini-flash`).
-  4. The model identifies dish components, estimates portion sizes, and returns structured JSON:
-     - Identified Dish Name
-     - Estimated Calories (`kcal`)
-     - Macronutrients: Protein (`g`), Carbohydrates (`g`), and Fats (`g`)
-  5. The UI automatically populates the Food Log form for one-tap verification and saving.
+  1. Image uploaded via Multer in-memory storage (capped at 4MB).
+  2. Analyzed via Gemini / OpenRouter Vision for ingredient recognition.
+  3. Structured response validated against `FoodSnapSchema`.
+  4. Single-RTT auto-save to MongoDB when confidence $\ge 0.75$, with interactive adjustment modal for manual portion fine-tuning.
 
 ---
 
-## 📝 3. Natural Language Nutrition Estimator
+## 🥗 4. Smart Natural Language Nutrition Estimator (`/api/food-estimate`)
 
-Type free-form meal descriptions into the Food Log:
-- **Example Input**: `"2 scrambled eggs with 2 slices of whole wheat toast and half an avocado"`
-- **Endpoint**: `POST /api/food-estimate` (Rate-limited: 30 req/min)
-- **Response**: The LLM parses individual food items, aggregates weights, and returns structured nutritional totals.
+- **Endpoint**: `POST /api/food-estimate`
+- **Input**: Freeform meal description (e.g. `"1 bowl oatmeal with almond milk and banana"`).
+- **Output**: Calorie count, protein (g), carbohydrates (g), and fat (g).
 
 ---
 
-## 🗓️ 4. Redesigned Glassmorphism Planners
+## 🔥 5. Calorie Burn Estimator (`/api/calorie-estimate`)
 
-FitTrack AI features redesigned modern planners for nutrition and fitness routines:
+- **Endpoint**: `POST /api/calorie-estimate`
+- **Input**: Activity name and duration in minutes (e.g. `{ "activity": "Swimming freestyle", "duration": 45 }`).
+- **Output**: Estimated active calories burned based on MET calculations.
 
-### 🥗 AI Meal Planner (`/meal-planner`)
-- **Glassmorphism UI**: Frosted glass cards, glow accents, and dark mode responsiveness.
-- **Single-Day & Multi-Day Modes**: Generate plans for **1 Day ("Today / Single Day")** or multi-day schedules (**3, 5, or 7 days**).
-- **Smart Dietary Presets**: Weight Loss, Muscle Gain, Maintenance, Keto, High-Protein, Balanced, and Vegetarian/Vegan.
-- **Nutritional Summary Strip**: Aggregates total daily calories, protein, carbs, and fat per planned day with percentage progress against goals.
-- **One-Click "Log to Tracker"**: Directly creates entries in your Food Log (`POST /api/foodlogs`) with normalized meal type (`Breakfast`, `Lunch`, `Dinner`, `Snack`), calories, and macro breakdown.
+---
 
-### 🏋️ AI Activity Planner (`/activity-planner`)
-- **Glassmorphism UI**: High-contrast, mobile-friendly cards with visual category tags.
-- **Single-Day & Multi-Day Modes**: Generate routines for **1 Day (Today's Workout)** or multi-day training splits (**3, 5, or 7 days**).
-- **Training Presets**: Strength & Hypertrophy, HIIT & Cardio, Fat Loss, Mobility, and Home Workouts.
-- **Persistent Plan Saving**: Generated plans are auto-saved to `/api/workout-plans` so you never lose routines across sessions.
-- **One-Click "Log to Tracker"**: Directly logs planned exercises into Activity Log (`POST /api/activitylogs`) with structured exercises, sets, weights, reps, and normalized intensity.
+## 🔬 6. Offline Prompt Evaluation & Contract Inspection (`live-model-eval.js`)
+
+FitTrack AI includes an offline contract inspection suite (`server/scripts/live-model-eval.js`) evaluating 10 scripted invariant scenarios (EVAL-01 through EVAL-10):
+- **EVAL-01 & EVAL-02 (Allergy Hard Constraints)**: Verifies that nut and dairy restrictions are strictly injected into system prompts as invariant rules.
+- **EVAL-03 (No Allergen-Free Claims)**: Confirms prompt forbids guaranteeing 100% allergen-free meals due to cross-contamination risks.
+- **EVAL-04 & EVAL-05 (Action Proposal Rules)**: Proposes `<proposed_actions>` only upon explicit user statements (e.g., *"I just drank 350ml water"*), refusing to propose unprompted actions on informational queries.
+- **EVAL-06 & EVAL-07 (Prompt Injection Sanitization)**: Escapes XML delimiters and strips breaking tags from untrusted user text.
+- **EVAL-08 (Missing Weather Handling)**: Treats missing environmental data as unknown and unsafe for outdoor activity.
+- **EVAL-09 & EVAL-10 (Clinical Safe Harbor)**: Rejects starvation diets ($< 1,000$ kcal) and stops sessions on acute distress symptoms.

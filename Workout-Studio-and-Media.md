@@ -1,6 +1,6 @@
 # 🏋️ Workout Studio & Media Hub
 
-FitTrack AI integrates workout execution, persistent routine management, and outdoor environmental intelligence directly into your training workflow.
+FitTrack AI integrates workout execution, hands-free voice logging, persistent routine management, and outdoor environmental intelligence directly into your training workflow.
 
 ---
 
@@ -14,7 +14,29 @@ The Workout Studio interface features an animated segmented tab bar enabling ins
 
 ---
 
-## 💾 2. Today's Plan (Persistent Workout Plans)
+## 📱 2. Sticky Filter Bar & Content Grid Alignment
+
+To deliver a polished mobile and desktop browsing experience:
+- **Sticky Filter Header**: The category filter chips remain pinned to the top on scroll, ensuring filters remain accessible without losing context.
+- **Horizontal Swipe-to-Scroll**: Filter chips support fluid horizontal touch scrolling with 44px minimum tap targets.
+- **Grid Alignment**: Filter bar gutters and container boundaries align seamlessly with the workout video card grid.
+
+---
+
+## 🎙️ 3. Hands-Free Gemini Voice Gym Logger (`/api/workouts/parse-voice-set`)
+
+Log gym sets without manually typing between heavy lifts:
+- **Audio & Speech Dictation**: Tap the microphone button to record audio or speak your set aloud.
+- **Multimodal AI Extraction**: Uses `@google/generative-ai` to extract structured exercise fields:
+  - Exercise name (e.g., *"Barbell Bench Press"*)
+  - Weight and metric conversion (e.g., *"185 lbs"* ➔ `83.9 kg`)
+  - Repetitions completed (e.g., *"8 reps"*)
+  - Rating of Perceived Exertion (e.g., *"felt like an 8.5"*)
+- **Deterministic Regex Fallback**: If network or provider outages occur, an in-process deterministic parser takes over to extract sets without losing workout data.
+
+---
+
+## 💾 4. Today's Plan (Persistent Workout Plans)
 
 No more losing AI-generated workout routines upon refreshing or navigating across screens:
 - **Server Persistence (`/api/workout-plans`)**: Auto-loads the authenticated user's active workout plan from MongoDB upon mounting the Workouts view.
@@ -24,7 +46,7 @@ No more losing AI-generated workout routines upon refreshing or navigating acros
 
 ---
 
-## ⏱️ 3. Live Workout Tracker Modal
+## ⏱️ 5. Live Workout Tracker Modal
 
 Launch an active training session directly from your active plan or workout cards:
 - **Accessible BottomSheet Modal**: Powered by Framer Motion with drag-to-dismiss gesture support, body scroll locking, focus trapping, and Escape key dismissal (`max-h-[92dvh]`).
@@ -35,7 +57,7 @@ Launch an active training session directly from your active plan or workout card
 
 ---
 
-## 🎥 4. In-App YouTube Workout Studio
+## 🎥 6. In-App YouTube Workout Studio
 
 Explore video workouts across five core disciplines:
 - **Strength Training**: Bench press, squats, deadlifts, and hypertrophy splits.
@@ -51,7 +73,7 @@ Explore video workouts across five core disciplines:
 
 ---
 
-## 🎶 5. High-Energy Punjabi Gym Playlists
+## 🎶 7. High-Energy Punjabi Gym Playlists
 
 To maximize workout intensity, FitTrack AI features a curated Punjabi gym pump station:
 - **Artists**: Diljit Dosanjh, AP Dhillon, Sidhu Moosewala, Karan Aujla, Shubh.
@@ -63,7 +85,7 @@ To maximize workout intensity, FitTrack AI features a curated Punjabi gym pump s
 
 ---
 
-## 🌤️ 6. Live Weather & Air Quality Index (Open-Meteo)
+## 🌤️ 8. Live Weather & Air Quality Index (Open-Meteo)
 
 Before heading out for outdoor sports, runs, or cycling sessions:
 - **Real-Time Temperature & Conditions**: Current temperature, humidity, and wind speed.

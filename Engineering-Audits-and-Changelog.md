@@ -10,31 +10,32 @@ This page documents the foundational engineering assessments, root-cause analyse
 - [3. Report 2: Maintenance Plan Verification & Security Audit](#3-report-2-maintenance-plan-verification--security-audit)
 - [4. Report 3: FitBot AI Assistant Review, Logging & Maintenance Plan](#4-report-3-fitbot-ai-assistant-review-logging--maintenance-plan)
 - [5. Report 4: Package Release Assessment & Modular Monorepo Plan](#5-report-4-package-release-assessment--modular-monorepo-plan)
+- [6. Report 5: Phase H Model Evaluation & Release Readiness Evidence](#6-report-5-phase-h-model-evaluation--release-readiness-evidence)
 
 ---
 
 ## 1. Release Changelog
 
-### Version 2.6.0 (2026-10-24) — Dashboard Performance Overhaul, Midnight Rollover, Macro Goals & Modern Planners
-- **⚡ $O(N)$ Single-Pass Daily Totals Engine (`dailyTotals.ts`)**: Built-in Map-based daily aggregation engine executing in linear time over food, activity, and water logs, deriving today's metrics, activity streak milestones, and 7-day weekly aggregates without repetitive quadratic array scans.
-- **🌙 Dynamic Midnight Rollover (`useToday` Hook)**: Self-arming local midnight timer (`setTimeout`) paired with tab `visibilitychange` detection; automatically recalculates streak counts, daily totals, water intake, and weekly chart windows across midnight or after waking from sleep without requiring a page refresh.
-- **📈 Weekly Insights Strip & Goal Reference Lines**: 4 summary tiles (Avg Calories In, Avg Calories Burned, Days on Target `x/7`, Avg Protein) with zero-log safeguards, week-over-week trend comparisons (▲/▼ % guarded with a $\ge 3$ logged days condition), Recharts `ReferenceLine` goals on calorie and macro chart tabs, and dynamic rose (`#f43f5e`) exceed alert cells.
-- **🥩 Full-Stack Macro & Hydration Target Customization**:
-  - Backend: Added `dailyproteingoal`, `dailycarbsgoal`, `dailyfatgoal`, and `dailywatergoal` to User schema and allowlist with `min: 0` validation.
-  - Client & Types: Added targets to `User` interface, created `deriveGoals(user)` fallback helper (30% protein, 40% carbs, 30% fat from calories, 2500 ml water), and added target inputs to Profile page and PDF reports.
-  - Dashboard: Replaced macro tiles with progress bars (`"x / goal g"` format) and customizable hydration goals.
-- **🥗 Redesigned Glassmorphism Planners**:
-  - Meal Planner & Activity Planner overhauled with glassmorphism cards, glowing accents, and dark mode responsiveness.
-  - **Single-Day ("Today / 1-Day") Mode**: Plan for 1 day or multi-day schedules (3, 5, 7 days).
-  - **Smart Presets**: Goal presets (Weight Loss, Muscle Gain, Keto, HIIT, Strength, Home Workouts).
-  - **1-Click "Log to Tracker"**: Seamlessly logs meals to Food Log (`/api/foodlogs`) and workouts to Activity Log (`/api/activitylogs`) with validated payload normalization.
-- **🛡️ FitBot AI Safety & Zod Contracts (Phases 1–6)**:
-  - Zod 4.x schema validation for structured meal and workout plan JSON payloads.
-  - Clinical safety safe-harbor boundaries refusing dangerous diets, acute pain stoppage instructions, and non-prescriptive medical disclaimers.
-  - User-controlled conversational memory and privacy management (`/api/ai-assistant/memory`).
-  - Bounded 5-minute LRU query caching and per-user concurrency limiting (`MAX_USER_CONCURRENT_AI_REQUESTS`).
-  - Client-side generation cancellation with `AbortController` and idempotent persistence.
-- **🧪 241 Unit Tests Passing**: 241 unit tests across 64 test suites (100% pass rate, 0 failures) on Node's native test runner (`node --test`).
+### Version 2.6.0 (2026-10-27) — Blog Admin Authz, React Compiler Compliance, CodeQL Remediation & Test Expansion
+- **🔐 Admin-Only Blog Operations & Field Whitelisting**:
+  - Blog post creation, updates, and deletion are strictly protected by `requireAdmin` middleware. Non-admin users attempting to write receive `403 Forbidden`.
+  - Enforced strict field whitelisting on create and update operations (`title`, `content`, `category`, `image`, `tags`).
+- **🛡️ GitHub CodeQL Security Remediation**:
+  - Sanitized DOM text rendering in `FoodLog.tsx` against cross-site scripting (XSS) code scanning alerts.
+  - Replaced insecure pseudo-random generation with cryptographically secure random token generators.
+  - Corrected incomplete string escaping and regex delimiters across service utilities.
+  - Hardened GitHub Actions workflow permissions with explicit `permissions: contents: read`.
+- **🧩 React Compiler Compliance**:
+  - Refactored `AIAssistant.tsx` and related state hooks to fully comply with React Compiler rules, ensuring deterministic memoization and eliminating re-render lag.
+- **📱 Workouts Studio Mobile Optimizations**:
+  - Optimized sticky filter header with horizontal swipe scrolling and content grid alignment.
+- **📦 Dependency Modernization**:
+  - Bumped frontend libraries to `framer-motion@14.6.0`, `lucide-react@1.61.0`, `recharts@3.10.1`, `vite@8.3.5`, and `tailwindcss@4.3.3`.
+  - Bumped backend libraries to `mongoose@9.11.3` and `@google/generative-ai@0.24.1`.
+- **🧪 642 Automated Tests Passing**:
+  - Server unit tests expanded to **635 passing tests across 176 test suites** running on Node's native test runner (`node --test`).
+  - Client unit tests expanded to **7 passing tests** running on Vitest (`vitest run`).
+  - Added live automated server boot smoke test (`scripts/smoke-test.js`).
 
 ### Version 2.5.0 (2026-10-18) — Workout Studio Audit, Persistent Plans API & Live Tracker
 - **🏋️ Three-Tab Workout Studio**: Segmented tab control for **Videos**, **Today's Plan**, and **Music**.
@@ -121,3 +122,13 @@ All 18 maintenance and security items were verified via independent byte-for-byt
 - Resilient OpenRouter client with automated model failover and JSON parsing.
 - Accessible Framer Motion presets with OS-level reduced motion support.
 - Multi-entrypoint fitness math, speech/audio hooks, and multi-page PDF reporting.
+
+---
+
+## 6. Report 5: Phase H Model Evaluation & Release Readiness Evidence
+
+Conducted empirical validation closing audit gaps identified during Phase 6 reviews:
+- **10 Scripted Evaluation Scenarios (`scripts/live-model-eval.js`)**: Evaluated static prompt invariants, dietary constraint injection (nut/dairy-free), allergen non-guarantee disclosures, action proposal formatting (`<proposed_actions>`), XML tag breakout defense (`sanitizeUntrustedText`), and acute pain emergency stops.
+- **Safe WeightLog Indexing & Backfills**: Guarded `{ user: 1, localDay: 1 }` with `partialFilterExpression: { localDay: { $type: 'string' } }`, preventing startup collisions on legacy null fields, backed by `scripts/backfill-weightlog-localday.js`.
+- **Live Event Synchronization**: Verified Server-Sent Events with `kind: 'weight'` triggering immediate profile and dashboard re-fetches.
+- **Tip Freshness**: Added 60-second ticker scheduling to refresh wellness tips immediately after the 30-minute throttle window.

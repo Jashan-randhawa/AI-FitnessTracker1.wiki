@@ -1,6 +1,6 @@
 # 📊 Health Analytics & Tracking
 
-FitTrack AI provides a high-performance, real-time health dashboard that converts raw calorie numbers and activity records into actionable visual feedback.
+FitTrack AI provides a high-performance, real-time health dashboard that converts raw calorie numbers, weight measurements, and activity records into actionable visual feedback.
 
 ---
 
@@ -23,7 +23,33 @@ A common challenge in single-page health applications is keeping metrics accurat
 
 ---
 
-## 🎯 3. Dynamic Goal Rings & Balance Meters
+## ⚖️ 3. Timezone-Safe Weight Tracking (`/api/weightlogs`)
+
+FitTrack AI provides precision weight tracking designed to remain consistent across timezone transitions:
+- **Timezone-Safe `localDay` Derivation**: Computes user-local day string (`YYYY-MM-DD`) derived from the client's validated timezone header and timestamp, eliminating off-by-one errors across UTC midnight.
+- **Partial Filter Unique Index**: Enforces a compound unique index on `{ user: 1, localDay: 1 }` with `partialFilterExpression: { localDay: { $type: 'string' } }`, allowing legacy records to coexist without breaking server startup or migrations.
+- **Historical Backfill Utility (`backfill-weightlog-localday.js`)**: An automated migration script that populates `localDay` for legacy records, creates pre-migration safety backups, deduplicates same-day entries, and supports safe `--dry-run` validation.
+- **Granular Body Composition**: Supports weight (kg/lbs), body fat percentage, and contextual notes.
+
+---
+
+## 📡 4. Real-Time Server-Sent Events (SSE) Synchronization (`/api/events`)
+
+To prevent stale state when multiple browser tabs or devices are active:
+- **Ticket-Authorized Stream**: Authenticated users obtain a short-lived ticket via `POST /api/events/ticket` and establish a streaming connection to `GET /api/events?ticket=...`.
+- **Reactive Cache Invalidation**: Server broadcasts mutations with specific payloads (e.g. `{ "kind": "weight" }`, `{ "kind": "water" }`).
+- **Immediate State Synchronization**: Client state providers (`AppContext`, `Profile`, `Dashboard`) receive events and trigger targeted background re-fetches without manual page reloads.
+
+---
+
+## 📊 5. Server-Side Daily & Range Summary Aggregations (`/api/summary`)
+
+- **Daily Summary (`GET /api/summary/day?date=YYYY-MM-DD`)**: Aggregates today's total calories in, calories burned, net calories, water volume, and protein/carb/fat totals against user goals in a single server pass.
+- **Range Summary (`GET /api/summary/range?startDate=&endDate=`)**: Computes multi-day analytics, average daily balances, and trends for charts and progress reporting.
+
+---
+
+## 🎯 6. Dynamic Goal Rings & Balance Meters
 
 The top of the dashboard showcases three interactive SVG goal rings that scale smoothly across mobile viewports and wide desktop displays:
 
@@ -35,7 +61,7 @@ $$\text{Net Calories} = \text{Calories Consumed} - \text{Calories Burned}$$
 
 ---
 
-## 📈 4. Weekly Insights Strip & Goal Reference Lines
+## 📈 7. Weekly Insights Strip & Goal Reference Lines
 
 Above the weekly trends chart, the dashboard provides a 4-tile summary strip computed across the last 7 days of the `daily` totals map:
 - **Average Calories In / Logged Day**: Averages intake only across days with logged meals so empty days do not drag down the average.
@@ -50,7 +76,7 @@ Above the weekly trends chart, the dashboard provides a 4-tile summary strip com
 
 ---
 
-## 🥩 5. Full-Stack Macro & Hydration Target Customization
+## 🥩 8. Full-Stack Macro & Hydration Target Customization
 
 Users can define exact targets in their profile or rely on automatic derivation:
 - **Custom Goals**:
@@ -67,15 +93,16 @@ Users can define exact targets in their profile or rely on automatic derivation:
 
 ---
 
-## 🏆 6. Gamified Achievements & Next-Badge Progress
+## 🏆 9. Gamified Achievements & Next-Badge Progress
 
 - **Activity Streak Engine**: Tracks consecutive logging milestones and triggers celebratory full-screen **Framer Motion confetti animations**.
 - **Next-Badge Progress Card**: Highlights the closest unearned milestone badge (e.g. "Week Warrior: 5/7 days") with an active progress bar and target indicator.
 - **Dynamic Greeting**: Time-aware greeting adapted to local hours ("Good morning", "Good afternoon", "Good evening, {username}").
+- **Tip Freshness (N5)**: 60-second ticker refreshes dashboard wellness tips immediately when the 30-minute throttle expires rather than waiting on an arbitrary page mount timer.
 
 ---
 
-## 📅 7. Interactive Calendar Heatmap (`CalendarHeatmap`)
+## 📅 10. Interactive Calendar Heatmap (`CalendarHeatmap`)
 
 Embedded in both **Food Log** and **Activity Log**:
 - **90-Day Visual Window**: Displays the past 12–13 weeks organized by day of the week (Mon–Sun).
@@ -90,7 +117,7 @@ Embedded in both **Food Log** and **Activity Log**:
 
 ---
 
-## 💧 8. Interactive Hydration Tracker
+## 💧 11. Interactive Hydration Tracker
 
 - **Visual Bottle Fill**: Dynamic SVG hydration graphic that fills with water as you log intake.
 - **Quick-Add Presets**: `+150ml`, `+250ml`, `+350ml`, `+500ml`.
@@ -98,7 +125,7 @@ Embedded in both **Food Log** and **Activity Log**:
 
 ---
 
-## ⚖️ 9. Automated BMI & Data Exports
+## ⚖️ 12. Automated BMI & Data Exports
 
 - **Instant Calculation**:
   $$\text{BMI} = \frac{\text{Weight (kg)}}{[\text{Height (m)}]^2}$$

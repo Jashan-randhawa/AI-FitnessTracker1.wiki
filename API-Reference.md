@@ -125,7 +125,7 @@ Authorization: Bearer <JWT_TOKEN>
   "carbs": 48,
   "fat": 6,
   "mealType": "Lunch",
-  "date": "2026-10-24"
+  "date": "2026-10-28"
 }
 ```
 
@@ -148,7 +148,7 @@ Authorization: Bearer <JWT_TOKEN>
   "type": "weight training",
   "intensity": "high",
   "source": "planner",
-  "date": "2026-10-24",
+  "date": "2026-10-28",
   "exercises": [
     {
       "name": "Barbell Bench Press",
@@ -163,8 +163,101 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
-## 🏋️ 4. Workout Plans (`/api/workout-plans`)
+## ⚖️ 4. Timezone-Safe Weight Tracking (`/api/weightlogs`)
 
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/weightlogs` | Fetch user weight records sorted chronologically | Private |
+| `POST` | `/api/weightlogs` | Log weight entry (with automatic timezone-safe `localDay` derivation) | Private |
+| `DELETE` | `/api/weightlogs/:id` | Delete weight measurement record | Private |
+
+#### Log Weight Body
+```json
+{
+  "weight": 77.5,
+  "unit": "kg",
+  "bodyFat": 14.8,
+  "notes": "Morning measurement, fasted",
+  "date": "2026-10-28T07:30:00.000Z"
+}
+```
+*Note*: `localDay` (`"2026-10-28"`) is derived automatically from the client timestamp and timezone header, backed by a compound unique index on `{ user: 1, localDay: 1 }` with `partialFilterExpression` protecting legacy entries.
+
+---
+
+## 📊 5. Daily & Range Summary Aggregations (`/api/summary`)
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/summary/day?date=YYYY-MM-DD` | Single-pass aggregated daily totals (calories in/out, macros, water, net balance) | Private |
+| `GET` | `/api/summary/range?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` | Multi-day aggregated analytics and trend summary | Private |
+
+#### Day Summary Response (`200 OK`)
+```json
+{
+  "date": "2026-10-28",
+  "caloriesIn": 1850,
+  "caloriesOut": 450,
+  "netCalories": 1400,
+  "water": 2250,
+  "macros": {
+    "protein": 145,
+    "carbs": 180,
+    "fat": 58
+  },
+  "goals": {
+    "calorieGoal": 2200,
+    "proteinGoal": 165,
+    "waterGoal": 2800
+  }
+}
+```
+
+---
+
+## 📡 6. Real-Time Server-Sent Events (SSE) (`/api/events`)
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `POST` | `/api/events/ticket` | Generate short-lived authentication ticket for SSE stream | Private |
+| `GET` | `/api/events?ticket=TICKET` | Stream live server events (`kind: 'weight'`, hydration, food log) | Ticket Auth |
+
+#### Ticket Request & Connection Flow
+1. Client POSTs to `/api/events/ticket` with `Authorization: Bearer <JWT>`.
+2. Server returns `{ "ticket": "uuid-v4-ticket", "expiresIn": 60 }`.
+3. Client opens `EventSource('/api/events?ticket=uuid-v4-ticket')`.
+4. Server broadcasts reactive events (e.g. `{ "kind": "weight", "userId": "..." }`) triggering zero-reload cache invalidation across open tabs.
+
+---
+
+## 💬 7. Chat History & Conversation Sessions (`/api/chathistories`)
+
+| Method | Endpoint | Description | Rate Limit | Access |
+|---|---|---|---|---|
+| `GET` | `/api/chathistories` | Retrieve all chat sessions for authenticated user | — | Private |
+| `POST` | `/api/chathistories` | Save or create a new chat session document | 30 req / 1m | Private |
+| `GET` | `/api/chathistories/session/:sessionId` | Retrieve messages for a specific session | — | Private |
+| `PUT` | `/api/chathistories/session/:sessionId` | Upsert message history for a specific session | 30 req / 1m | Private |
+| `DELETE` | `/api/chathistories/session/:sessionId` | Delete a single chat session | — | Private |
+| `DELETE` | `/api/chathistories/all` | Purge all chat sessions and context memory | — | Private |
+
+#### Upsert Chat Session Body
+```json
+{
+  "sessionId": "sess-workout-advice-01",
+  "title": "Leg Day Progression & Rest Advice",
+  "messages": [
+    { "role": "user", "content": "What is the best rep range for hypertrophy?" },
+    { "role": "assistant", "content": "For hypertrophy, 6–12 reps with 1–2 reps in reserve (RIR) is optimal." }
+  ]
+}
+```
+
+---
+
+## 🏋️ 8. Workout Plans & Voice Set Logging
+
+### Workout Plans (`/api/workout-plans`)
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | `GET` | `/api/workout-plans` | List all saved workout plans for authenticated user | Private |
@@ -173,26 +266,48 @@ Authorization: Bearer <JWT_TOKEN>
 | `PUT` | `/api/workout-plans/:id/activate` | Set specific saved plan as active | Private |
 | `DELETE` | `/api/workout-plans/:id` | Delete a saved workout plan | Private |
 
+### Workout Recommendations & Voice Logging (`/api/workouts`)
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/workouts/recommendations` | Get personalized workout recommendations based on profile | Private |
+| `POST` | `/api/workouts/parse-voice-set` | Multimodal gym set parser (audio upload or speechText) | Private |
+
+#### Voice Set Parser Request (Multipart or JSON)
+- **Endpoint**: `POST /api/workouts/parse-voice-set`
+- **Form Field**: `audio` (Audio file up to 10MB) or `speechText` (`"Bench press 80 kilos for 8 reps, felt like RPE 8.5"`)
+- **Response (`200 OK`)**:
+```json
+{
+  "exercise": "Bench Press",
+  "weight": 80,
+  "weightUnit": "kg",
+  "reps": 8,
+  "rpe": 8.5,
+  "confidence": 0.95
+}
+```
+
 ---
 
-## 💧 5. Water Intake Logging (`/api/waterlogs`)
+## 💧 9. Water Intake Logging (`/api/waterlogs`)
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | `GET` | `/api/waterlogs?date=YYYY-MM-DD` | Fetch total water volume consumed for date | Private |
-| `POST` | `/api/waterlogs` | Log water intake (`{ "amount": 250, "date": "2026-10-24" }`) | Private |
+| `POST` | `/api/waterlogs` | Log water intake (`{ "amount": 250, "date": "2026-10-28" }`) | Private |
 | `DELETE` | `/api/waterlogs/:id` | Delete water entry | Private |
 
 ---
 
-## 🤖 6. Generative AI Endpoints
+## 🤖 10. Generative AI Endpoints
 
 ### Chat with FitBot Coach
-- **Endpoint**: `POST /api/ai-assistant/chat`
+- **Endpoints**: `POST /api/ai-assistant/chat` and `POST /api/ai/chat` (alias)
 - **Access**: Private (Bearer JWT)
 - **Rate Limit**:
   - `aiLimiter`: 30 requests / 1 minute (per IP)
   - `aiUserLimiter`: 20 requests / 1 minute (per user account post-JWT)
+  - `fitbotRateLimiter`: 30 requests / 1 hour token bucket
 - **Concurrency & Cache Controls**:
   - `MAX_USER_CONCURRENT_AI_REQUESTS`: Throttles parallel requests per user account.
   - `skipCache` / `regenerate`: Bypasses 5-minute bounded LRU cache when fresh output is requested.
@@ -242,9 +357,9 @@ Authorization: Bearer <JWT_TOKEN>
 ### AI Food Snap (Vision Analysis)
 - **Endpoint**: `POST /api/image-analysis`
 - **Access**: Private (Bearer JWT)
-- **Rate Limit**: 30 requests / 1 minute
+- **Rate Limit**: 10 requests / 1 hour (`foodSnapRateLimiter`) + 30 requests / 1 minute
 - **Content-Type**: `multipart/form-data`
-- **Form Field**: `image` (Binary file upload)
+- **Form Field**: `image` (Binary file upload, max 4MB)
 - **Response (`200 OK`)**:
 ```json
 {
@@ -254,7 +369,9 @@ Authorization: Bearer <JWT_TOKEN>
     "protein": 14,
     "carbs": 24,
     "fat": 18
-  }
+  },
+  "confidence": 0.92,
+  "autoSaved": true
 }
 ```
 
@@ -274,7 +391,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
-## 🎥 7. Media & Workout Video Search
+## 🎥 11. Media & Workout Video Search
 
 ### Workout Video Query (RapidAPI Proxy)
 - **Endpoint**: `GET /api/youtube/search?q=full+body+hiit`
@@ -298,7 +415,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
-## 📝 8. Blog & Articles Management (`/api/blogs`)
+## 📝 12. Blog & Articles Management (`/api/blogs`)
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
@@ -308,8 +425,8 @@ Authorization: Bearer <JWT_TOKEN>
 | `PUT` | `/api/blogs/:id` | Update an existing blog post | Admin Only (`isAdmin: true`) |
 | `DELETE` | `/api/blogs/:id` | Remove a blog post | Admin Only (`isAdmin: true`) |
 
-#### Admin Authorization (`requireAdmin`)
-All write operations (`POST`, `PUT`, `DELETE`) require an authenticated user with `{ "isAdmin": true }` in the database. Non-admin users attempting to write receive `403 Forbidden` with `"Administrator access required."`.
+#### Admin Authorization (`requireAdmin`) & Field Whitelisting
+All write operations (`POST`, `PUT`, `DELETE`) require an authenticated user with `{ "isAdmin": true }` in the database. Non-admin users attempting to write receive `403 Forbidden` with `"Administrator access required."`. In addition, controllers enforce strict field whitelisting (`title`, `content`, `category`, `image`, `tags`).
 
 #### Setting Admin Access (MongoDB)
 Admin access cannot be granted via public API. It must be set directly on the user's document:
@@ -330,7 +447,7 @@ db.users.updateOne(
 
 ---
 
-## 🩺 9. System Health & Observability
+## 🩺 13. System Health & Observability
 
 ### Uptime & Database Health Check
 - **Endpoint**: `GET /api/health`
@@ -340,7 +457,7 @@ db.users.updateOne(
 {
   "status": "ok",
   "uptime": 1420,
-  "timestamp": "2026-10-24T12:00:00.000Z",
+  "timestamp": "2026-10-28T12:00:00.000Z",
   "database": "connected"
 }
 ```
