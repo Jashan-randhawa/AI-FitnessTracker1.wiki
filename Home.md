@@ -21,7 +21,7 @@ FitTrack AI is a production-grade, context-aware health, nutrition, and fitness 
 | 📦 [**Modular Packages**](Modular-Packages) | 7 decoupled npm libraries published under `@jashan-randhawa/*` on GitHub Packages | [docs/packages.md](https://github.com/Jashan-randhawa/AI-FitnessTracker1/blob/main/docs/packages.md) |
 | 🌐 [**Deployment Guide**](Deployment-Guide) | Production deployment runbooks for Vercel, Render/Railway, MongoDB Atlas, and Brevo | [docs/deployment.md](https://github.com/Jashan-randhawa/AI-FitnessTracker1/blob/main/docs/deployment.md) |
 | 🧪 [**Testing & Observability**](Testing-and-Observability) | 872 automated tests (778 backend + 94 frontend), Prometheus metrics, health checks, and CI | [docs/testing.md](https://github.com/Jashan-randhawa/AI-FitnessTracker1/blob/main/docs/testing.md) |
-| 📑 [**Engineering Audits & Changelog**](Engineering-Audits-and-Changelog) | Architecture audits, security reviews, RFC index, and milestone changelogs (v1.0.0 → v2.6.0+) | [docs/changelog.md](https://github.com/Jashan-randhawa/AI-FitnessTracker1/blob/main/docs/changelog.md) |
+| 📑 [**Engineering Audits & Changelog**](Engineering-Audits-and-Changelog) | Architecture audits, security reviews, RFC index, and milestone changelogs (v1.0.0 → v2.7.0) | [docs/changelog.md](https://github.com/Jashan-randhawa/AI-FitnessTracker1/blob/main/docs/changelog.md) |
 
 ---
 
@@ -81,3 +81,4 @@ graph TD
 - **📦 Modular Package Ecosystem**: 7 standalone, decoupled npm libraries published under `@jashan-randhawa/*` on GitHub Packages.
 - **📝 Role-Based Blog Administration (`requireAdmin`)**: Protected article publishing, editing, and deletion requiring database-enforced `isAdmin: true` credentials and field whitelisting.
 - **🧪 Comprehensive Automated Testing**: **872 automated tests passing** (778 backend unit tests across 220 suites via native `node --test` + 94 frontend tests across 12 suites via Vitest), backed by a dual-job GitHub Actions CI pipeline running on Node.js 22 LTS with high-level security audits and live server smoke tests (`npm run test:smoke`).
+

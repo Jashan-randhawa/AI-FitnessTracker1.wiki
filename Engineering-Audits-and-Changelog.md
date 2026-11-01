@@ -6,7 +6,11 @@ This document maintains the historical changelog of version releases alongside t
 
 ## 📋 Release Changelog
 
-### [Unreleased] — Offline Sync, AI Budgets & Hardening
+## [Unreleased]
+
+---
+
+### [[2.7.0](https://github.com/Jashan-randhawa/AI-FitnessTracker1/releases/tag/v2.7.0)] — 2026-11-01 (Offline Sync, AI Budgets & Hardening)
 - **🔄 Offline Logging Queue & Write Idempotency**:
   - Implemented shared idempotency middleware (`server/src/middleware/idempotency.js`) mounted on `POST /api/waterlogs`, `/api/weightlogs`, `/api/foodlogs`, and `/api/activitylogs`.
   - Added atomic unique index claims on `{ user: 1, key: 1 }` preventing concurrent race duplicates with `409 Conflict` (`IDEMPOTENCY_IN_PROGRESS`).
@@ -92,3 +96,4 @@ For granular architectural audits, design specifications, and formal verificatio
 | [**fitbot-phase-h-release-evidence.md**](https://github.com/Jashan-randhawa/AI-FitnessTracker1/blob/main/docs/fitbot-phase-h-release-evidence.md) | Model Evaluation | Empirical live evaluation of model accuracy, guardrails, and error recovery |
 | [**email-deliverability.md**](https://github.com/Jashan-randhawa/AI-FitnessTracker1/blob/main/docs/email-deliverability.md) | Transactional Mail | Brevo HTTPS Port 443 integration and F1–F5 duplicate prevention architecture |
 | [**monitoring-alerts.md**](https://github.com/Jashan-randhawa/AI-FitnessTracker1/blob/main/docs/monitoring-alerts.md) | Observability | Prometheus metrics reference, threshold alerts, and Grafana dashboards |
+
